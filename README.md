@@ -95,13 +95,20 @@ Full details and tables are in [docs/phase1_audit.md](docs/phase1_audit.md).
   - **75%** of directional Popper inventions came out argument-reversed relative to background predicates.
   - Real artifacts emerged naturally: a **type-clashing disjunct** (`piece` vs. `state`) on built-in `zendo1`, a **spurious overfit hybrid** on sparse kinship negatives, a **borderline non-universal disjunction** (`roof_closed ; short`), and scrambled body literal chains.
 
+### Phase 2 — Symbolic Meta-Level & Ontological Baseline + Tier 1–2 Harness (Complete)
+Full metrics and examples are in [docs/phase2_symbolic_baseline.md](docs/phase2_symbolic_baseline.md).
+
+- **Symbolic Meta-Level & Ontological Analyzer (`meta_analyzer.py`):** Bidirectional `bias.pl` type propagation, OWL 2 RL constructor classification, exact `owl:inverseOf` reversal detection (with `library(yall)` canonicalization adapters), deductive consequence checks, and BFO-inspired artifact flagging.
+- **Zero-LLM Symbolic Namer (`symbolic_namer.py`):** Jointly names clause variables and invented predicates using inversion-aware directional roles, singleton `_` recovery, list pluralization (`Elem`/`Elems`), and morphological generalization—achieving **60/60 (100%)** SWI-Prolog semantic preservation.
+- **Phase 2 Headline Results (Zero LLM):**
+  - **Benchmark A (60 programs, 440 variable slots, 31 swaps):** Jumps from `0.000` → **`0.542` predicate F1**, `0.021` → **`0.501` variable F1**, **`0.938` singleton `_` F1**, and **`100%` directional flip & head-variable swap** on the Argument-Swap Stress Test (`raw_ilp`: `0%`).
+  - **Benchmark B (26 real Popper PI programs, 27 invented predicates):** **`1.00 F1`** on both ontological artifact detection (`2/2` caught, `0` false positives across Benchmarks A & B) and directional reversal detection (`12/12` caught, `0` FP).
+- **Tier 1 & Tier 2 Evaluation Harness (`eval_harness.py`):** Automated sub-token F1, Argument-Swap Stress Test, and isolated SWI-Prolog **Round-Trip Reconstruction Faithfulness** evaluator (automatically diagnosing over-specification, under-specification, and reversed argument direction).
+
 ### Upcoming Phases
 
-- **Phase 2 — Symbolic Ontological & Type/Role Analyzer + Automated Evaluation Harness:**
-  - Zero-LLM baseline that propagates `bias.pl` domain/range types, detects cross-clause disjointness/type clashes, classifies each predicate's ontological constructor (superclass, super-property, `inverseOf`, symmetric closure, property chain, defined class), tracks exact argument order, applies Prolog variable conventions (`_`, `Elem`/`Elems`, join-variable resolution), and generates `role1_role2` names.
-  - Automated evaluation harness: sub-token/semantic similarity, **Argument-Swap Stress Test**, and **Round-Trip Faithfulness** (giving a separate blind LLM *only* the predicted signature and testing whether its reconstructed Prolog rule matches the original in SWI-Prolog).
 - **Phase 3 — Joint Neuro-Symbolic Naming & Ablations:**
-  - Compare Raw Popper vs. Symbolic Baseline vs. Predicate-Only LLM vs. Joint Variable+Predicate Neuro-Symbolic naming across RQ2 signal ablations and RQ3 style ablations (including Feitelson et al.'s 3-step cognitive scaffold).
+  - Compare Raw Popper vs. Symbolic Baseline vs. Predicate-Only LLM (replicating Gentili et al., 2025) vs. Joint Variable+Predicate Neuro-Symbolic naming (feeding Phase 2's meta-level profile as formal guardrails) across RQ2 signal ablations and RQ3 style ablations (including Feitelson et al.'s 3-step cognitive scaffold).
 - **Phase 4 — Human Behavioral Study (`study/`):**
   - Self-contained static web quiz targeting both **CS students** (novices) and **Prolog community forums** (experts), measuring query-prediction accuracy/time, **subtle argument-swap and join-variable bug spotting**, and blind A/B preference.
 
@@ -114,21 +121,28 @@ predicate_naming/
 ├── README.md                    # Project overview, ideas, and roadmap
 ├── pyproject.toml               # Python package configuration
 ├── docs/
-│   ├── literature_notes.md      # ILP, cognitive science, Prolog, & BFO/ontology notes
-│   └── phase1_audit.md          # Phase 1 corpus stats & empirical audit of Popper PI
+│   ├── literature_notes.md      # ILP, cognitive science, Prolog, BFO, & Inoue MLA notes
+│   ├── phase1_audit.md          # Phase 1 corpus stats & empirical audit of Popper PI
+│   └── phase2_symbolic_baseline.md # Phase 2 symbolic baseline & Tier 1-2 results
 ├── src/predicate_naming/
 │   ├── prolog.py                # Prolog AST parser, anonymizer, swapper, SWI-Prolog runner
 │   ├── schema.py                # Unified BenchmarkItem / InventedPredicateRecord schema
 │   ├── popper_runner.py         # Isolated subprocess runner for Popper
+│   ├── meta_analyzer.py         # Symbolic meta-level, OWL 2 RL, & artifact analyzer
+│   ├── symbolic_namer.py        # Zero-LLM joint variable + predicate namer
+│   ├── eval_harness.py          # Tier 1 & Tier 2 SWI-Prolog round-trip evaluation harness
 │   └── gold_specs_part{1,2}.py  # 60 curated, executable gold Prolog programs
 ├── benchmarks/
 │   ├── anonymized_gold/         # Benchmark A (dataset.json + 60 gold .pl programs)
 │   └── popper_pi/               # Benchmark B (dataset.json, run_summary.json, task suites)
+├── results/
+│   └── phase2_symbolic_report.json # Machine-readable Phase 2 benchmark results
 ├── scripts/
 │   ├── build_anonymized_gold.py # Builds & SWI-Prolog-verifies Benchmark A
 │   ├── generate_popper_pi_tasks.py
 │   ├── collect_popper_pi.py     # Runs Popper across tasks & samples extensions
-│   └── annotate_phase1_audit.py # Applies audit taxonomy & computes corpus statistics
+│   ├── annotate_phase1_audit.py # Applies audit taxonomy & computes corpus statistics
+│   └── run_phase2_eval.py       # Runs Phase 2 baselines & SWI-Prolog equivalence checks
 ├── study/                       # Phase 4 web questionnaire (upcoming)
 ├── tests/                       # Unit & benchmark integrity tests
 └── third_party/                 # Local Popper / Metagol checkouts (gitignored)
