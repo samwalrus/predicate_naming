@@ -1,0 +1,16 @@
+pos(safe_jump(a1, b3)).
+pos(safe_jump(b3, c1)).
+pos(safe_jump(a1, c2)).
+pos(safe_jump(c2, b4)).
+pos(safe_jump(b4, d3)).
+neg(safe_jump(c1, a2)).
+neg(safe_jump(b1, c3)).
+neg(safe_jump(c3, a2)).
+neg(safe_jump(a2, c1)).
+neg(safe_jump(d1, b2)).
+neg(safe_jump(b3, a1)).
+neg(safe_jump(a1, c1)).
+neg(safe_jump(c1, b3)).
+neg(safe_jump(a1, b4)).
+neg(safe_jump(b3, d3)).
+neg(safe_jump(c2, c1)).

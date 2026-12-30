@@ -1,0 +1,8 @@
+{
+  "task_id": "trains_two_special_cars",
+  "domain": "trains",
+  "source": "popper_custom_pi",
+  "description": "Train has two coupled cars (coupled(Car,Car)) both satisfying a disjunctive car property (short or roof_closed).",
+  "expected_pattern": "disjunctive_unary_object_property",
+  "timeout_sec": 45.0
+}

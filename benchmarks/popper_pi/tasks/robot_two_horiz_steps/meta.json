@@ -1,0 +1,8 @@
+{
+  "task_id": "robot_two_horiz_steps",
+  "domain": "games",
+  "source": "popper_custom_pi",
+  "description": "Robot makes two horizontal moves (left or right each step) \u2014 invents horizontal_step.",
+  "expected_pattern": "disjunctive_binary_action",
+  "timeout_sec": 30.0
+}

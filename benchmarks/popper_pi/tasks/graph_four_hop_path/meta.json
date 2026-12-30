@@ -1,0 +1,8 @@
+{
+  "task_id": "graph_four_hop_path",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "Four-hop directed path from edge/2 with max_body(2) (pure conjunctive macro-invention: two_hop).",
+  "expected_pattern": "conjunctive_macro_binary",
+  "timeout_sec": 30.0
+}

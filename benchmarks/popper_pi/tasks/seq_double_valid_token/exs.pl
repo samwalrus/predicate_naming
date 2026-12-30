@@ -1,0 +1,10 @@
+pos(valid_code(s1)).
+pos(valid_code(s2)).
+pos(valid_code(s3)).
+pos(valid_code(s4)).
+neg(valid_code(s5)).
+neg(valid_code(s6)).
+neg(valid_code(s7)).
+neg(valid_code(s8)).
+neg(valid_code(s9)).
+neg(valid_code(s10)).

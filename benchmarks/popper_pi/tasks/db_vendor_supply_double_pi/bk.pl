@@ -1,0 +1,14 @@
+primary_vendor(acme, alpha).
+backup_vendor(acme, beta).
+primary_vendor(globex, gamma).
+backup_vendor(globex, delta).
+primary_vendor(initech, epsilon).
+backup_vendor(initech, zeta).
+manufactures(alpha, bolt).
+distributes(alpha, nut).
+distributes(beta, washer).
+manufactures(beta, screw).
+manufactures(gamma, gear).
+distributes(delta, spring).
+manufactures(epsilon, rivet).
+manufactures(zeta, pin).

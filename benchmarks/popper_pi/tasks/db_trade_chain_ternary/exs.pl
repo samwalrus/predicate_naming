@@ -1,0 +1,12 @@
+pos(transferred_twice(alice, carol, guitar)).
+pos(transferred_twice(dave, frank, watch)).
+pos(transferred_twice(alice, grace, book)).
+pos(transferred_twice(carol, ivan, ring)).
+neg(transferred_twice(alice, bob, guitar)).
+neg(transferred_twice(bob, carol, guitar)).
+neg(transferred_twice(carol, alice, guitar)).
+neg(transferred_twice(alice, carol, watch)).
+neg(transferred_twice(dave, eve, watch)).
+neg(transferred_twice(frank, grace, bike)).
+neg(transferred_twice(alice, dave, lamp)).
+neg(transferred_twice(bob, grace, book)).

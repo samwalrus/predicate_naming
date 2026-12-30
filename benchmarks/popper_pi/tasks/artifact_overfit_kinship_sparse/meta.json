@@ -1,0 +1,8 @@
+{
+  "task_id": "artifact_overfit_kinship_sparse",
+  "domain": "kinship",
+  "source": "popper_custom_pi",
+  "description": "Sparse-negative kinship descendant task where Popper invents a spurious hybrid overfit predicate (RQ4).",
+  "expected_pattern": "spurious_overfit_artifact",
+  "timeout_sec": 30.0
+}

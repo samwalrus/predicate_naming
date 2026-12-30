@@ -1,0 +1,9 @@
+pos(valid_three_hop(n1, n4)).
+pos(valid_three_hop(m1, m4)).
+neg(valid_three_hop(n1, n2)).
+neg(valid_three_hop(n1, n3)).
+neg(valid_three_hop(n2, n4)).
+neg(valid_three_hop(k1, k3)).
+neg(valid_three_hop(m1, m3)).
+neg(valid_three_hop(n4, n1)).
+neg(valid_three_hop(n1, m4)).

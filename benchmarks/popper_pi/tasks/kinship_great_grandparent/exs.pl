@@ -1,0 +1,14 @@
+pos(great_grandparent(ann, emma)).
+pos(great_grandparent(steve, emma)).
+pos(great_grandparent(ann, carol)).
+pos(great_grandparent(steve, carol)).
+pos(great_grandparent(linda, emma)).
+neg(great_grandparent(ann, amelia)).
+neg(great_grandparent(ann, bob)).
+neg(great_grandparent(ann, amy)).
+neg(great_grandparent(emma, ann)).
+neg(great_grandparent(carol, steve)).
+neg(great_grandparent(amy, emma)).
+neg(great_grandparent(claire, zoe)).
+neg(great_grandparent(sara, liam)).
+neg(great_grandparent(linda, amelia)).

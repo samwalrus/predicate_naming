@@ -1,0 +1,8 @@
+{
+  "task_id": "graph_colored_edge",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "Directed edge whose endpoints are both primary-colored (red or blue) across all 4 color pairs \u2014 unary PI.",
+  "expected_pattern": "disjunctive_unary",
+  "timeout_sec": 30.0
+}

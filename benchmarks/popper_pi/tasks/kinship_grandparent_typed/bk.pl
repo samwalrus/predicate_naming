@@ -1,0 +1,16 @@
+mother(ann, amy).
+mother(ann, andy).
+mother(amy, amelia).
+mother(linda, gavin).
+mother(amelia, emma).
+mother(claire, ben).
+mother(sara, dan).
+father(steve, amy).
+father(steve, andy).
+father(gavin, amelia).
+father(andy, bob).
+father(bob, carol).
+father(tom, ben).
+father(ben, zoe).
+father(mark, dan).
+father(dan, liam).

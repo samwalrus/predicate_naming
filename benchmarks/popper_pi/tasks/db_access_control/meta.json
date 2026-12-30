@@ -1,0 +1,8 @@
+{
+  "task_id": "db_access_control",
+  "domain": "relational_db",
+  "source": "popper_custom_pi",
+  "description": "RBAC user access via direct/inherited role and read/write permission (multi-type double PI).",
+  "expected_pattern": "multi_predicate_invention_multitype",
+  "timeout_sec": 45.0
+}

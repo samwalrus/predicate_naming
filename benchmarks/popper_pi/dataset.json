@@ -1,0 +1,4301 @@
+{
+  "schema_version": "1.0",
+  "count": 26,
+  "total_invented_predicates": 27,
+  "domains": [
+    "games",
+    "graphs",
+    "kinship",
+    "lists",
+    "relational_db",
+    "strings",
+    "trains",
+    "zendo"
+  ],
+  "items": [
+    {
+      "id": "popper_pi/artifact_flat_rule_split_commerce",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "priority_customer/1",
+      "program_raw": "inv2(V0):- high_value(V1),item_in(V0,V1).\npriority_customer(V0):- inv1(V0),verified(V0).\ninv1(V0):- inv2(V1),ordered(V0,V1).",
+      "program_abc": "inv2(A) :- high_value(B), item_in(A, B).\npriority_customer(A) :- inv1(A), verified(A).\ninv1(A) :- inv2(B), ordered(A, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(priority_customer,1).\nbody_pred(ordered,2).\nbody_pred(item_in,2).\nbody_pred(high_value,1).\nbody_pred(low_value,1).\nbody_pred(verified,1).\nbody_pred(unverified,1).\n\ntype(priority_customer,(customer,)).\ntype(ordered,(customer,order)).\ntype(item_in,(order,item)).\ntype(high_value,(item,)).\ntype(low_value,(item,)).\ntype(verified,(customer,)).\ntype(unverified,(customer,)).\n",
+      "types": {
+        "priority_customer": [
+          "customer"
+        ],
+        "ordered": [
+          "customer",
+          "order"
+        ],
+        "item_in": [
+          "order",
+          "item"
+        ],
+        "high_value": [
+          "item"
+        ],
+        "low_value": [
+          "item"
+        ],
+        "verified": [
+          "customer"
+        ],
+        "unverified": [
+          "customer"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "ordered/2",
+        "item_in/2",
+        "high_value/1",
+        "low_value/1",
+        "verified/1",
+        "unverified/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/artifact_flat_rule_split_commerce/bk.pl",
+      "bk_sample_facts": [
+        "ordered(alice, ord1). item_in(ord1, laptop). high_value(laptop). verified(alice).",
+        "ordered(bob, ord2). item_in(ord2, camera). high_value(camera). verified(bob).",
+        "ordered(carol, ord3). item_in(ord3, mouse). low_value(mouse). verified(carol).",
+        "ordered(dave, ord4). item_in(ord4, laptop). high_value(laptop). unverified(dave).",
+        "ordered(eve, ord5). item_in(ord5, phone). high_value(phone). verified(eve).",
+        "ordered(frank, ord6). item_in(ord6, cable). low_value(cable). unverified(frank)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- inv2(V1), ordered(V0, V1)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- inv2(B), ordered(A, B)."
+          ],
+          "call_sites_abc": [
+            "priority_customer(A) :- inv1(A), verified(A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "alice"
+            ],
+            [
+              "bob"
+            ],
+            [
+              "dave"
+            ],
+            [
+              "eve"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_unary_hierarchical",
+          "audit_notes": "Customer who placed an order satisfying inv2 (high_value_order); clean 2-level hierarchy despite max_body(2) split."
+        },
+        {
+          "symbol": "inv2",
+          "arity": 1,
+          "clauses_raw": [
+            "inv2(V0) :- high_value(V1), item_in(V0, V1)."
+          ],
+          "clauses_abc": [
+            "inv2(A) :- high_value(B), item_in(A, B)."
+          ],
+          "call_sites_abc": [
+            "inv1(A) :- inv2(B), ordered(A, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "ord1"
+            ],
+            [
+              "ord2"
+            ],
+            [
+              "ord4"
+            ],
+            [
+              "ord5"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_unary_hierarchical",
+          "audit_notes": "Order containing a high-value item (high_value_order/1); clean domain concept."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 0.535,
+        "score": {
+          "tp": 3,
+          "fn": 0,
+          "tn": 3,
+          "fp": 0,
+          "size": 9,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunction_split_artifact"
+      },
+      "description": "Single 4-literal flat commerce rule forced through max_body(2) to elicit a syntactic compression split.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/artifact_flat_rule_split_graph",
+      "benchmark": "popper_pi",
+      "domain": "graphs",
+      "source": "popper_custom_pi",
+      "target_pred": "valid_three_hop/2",
+      "program_raw": "inv1(V0,V1):- edge(V1,V2),edge(V2,V0).\nvalid_three_hop(V0,V1):- edge(V0,V2),inv1(V1,V2).",
+      "program_abc": "inv1(A, B) :- edge(B, C), edge(C, A).\nvalid_three_hop(A, B) :- edge(A, C), inv1(B, C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(2).\nenable_pi.\n\nhead_pred(valid_three_hop,2).\nbody_pred(edge,2).\nbody_pred(start_node,1).\nbody_pred(end_node,1).\n\ntype(valid_three_hop,(node,node)).\ntype(edge,(node,node)).\ntype(start_node,(node,)).\ntype(end_node,(node,)).\n",
+      "types": {
+        "valid_three_hop": [
+          "node",
+          "node"
+        ],
+        "edge": [
+          "node",
+          "node"
+        ],
+        "start_node": [
+          "node"
+        ],
+        "end_node": [
+          "node"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "edge/2",
+        "start_node/1",
+        "end_node/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/artifact_flat_rule_split_graph/bk.pl",
+      "bk_sample_facts": [
+        "edge(n1, n2). edge(n2, n3). edge(n3, n4).",
+        "edge(m1, m2). edge(m2, m3). edge(m3, m4).",
+        "edge(k1, k2). edge(k2, k3).",
+        "start_node(n1). start_node(m1). start_node(k1).",
+        "end_node(n4). end_node(m4). end_node(k3)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- edge(V1, V2), edge(V2, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- edge(B, C), edge(C, A)."
+          ],
+          "call_sites_abc": [
+            "valid_three_hop(A, B) :- edge(A, C), inv1(B, C)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "k3",
+              "k1"
+            ],
+            [
+              "m3",
+              "m1"
+            ],
+            [
+              "m4",
+              "m2"
+            ],
+            [
+              "n3",
+              "n1"
+            ],
+            [
+              "n4",
+              "n2"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "k1",
+              "k3"
+            ],
+            [
+              "m1",
+              "m3"
+            ],
+            [
+              "m2",
+              "m4"
+            ],
+            [
+              "n1",
+              "n3"
+            ],
+            [
+              "n2",
+              "n4"
+            ],
+            [
+              "k3",
+              "m1"
+            ],
+            [
+              "k3",
+              "m2"
+            ],
+            [
+              "k3",
+              "n1"
+            ],
+            [
+              "k3",
+              "n2"
+            ],
+            [
+              "m3",
+              "k1"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_macro",
+          "audit_notes": "Reversed 2-hop path: edge(B, C), edge(C, A) -> target_two_hop_source(Target, Source)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- edge(A, C), edge(C, B).\nvalid_three_hop(A, B) :- edge(A, C), inv1(C, B)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 0.225,
+        "score": {
+          "tp": 2,
+          "fn": 0,
+          "tn": 7,
+          "fp": 0,
+          "size": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunction_split_3hop"
+      },
+      "description": "3-hop typed path a->b->c->d forced through max_body(2) to elicit an arbitrary intermediate split.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/artifact_overfit_kinship_sparse",
+      "benchmark": "popper_pi",
+      "domain": "kinship",
+      "source": "popper_custom_pi",
+      "target_pred": "descendant/2",
+      "program_raw": "inv1(V0,V1):- mother(V1,V0).\ndescendant(V0,V1):- inv1(V2,V1),inv1(V0,V3).\ninv1(V0,V1):- father(V1,V2),father(V2,V0).",
+      "program_abc": "inv1(A, B) :- mother(B, A).\ndescendant(A, B) :- inv1(C, B), inv1(A, D).\ninv1(A, B) :- father(B, C), father(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(4).\nenable_pi.\nenable_recursion.\n\nhead_pred(descendant,2).\nbody_pred(mother,2).\nbody_pred(father,2).\n\ntype(descendant,(person,person)).\ntype(mother,(person,person)).\ntype(father,(person,person)).\n",
+      "types": {
+        "descendant": [
+          "person",
+          "person"
+        ],
+        "mother": [
+          "person",
+          "person"
+        ],
+        "father": [
+          "person",
+          "person"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "mother/2",
+        "father/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/artifact_overfit_kinship_sparse/bk.pl",
+      "bk_sample_facts": [
+        "mother(ann, amy).",
+        "mother(ann, andy).",
+        "mother(amy, amelia).",
+        "mother(linda, gavin).",
+        "mother(amelia, emma).",
+        "mother(claire, ben).",
+        "mother(sara, dan).",
+        "father(steve, amy).",
+        "father(steve, andy).",
+        "father(gavin, amelia).",
+        "father(andy, bob).",
+        "father(bob, carol)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- mother(V1, V0).",
+            "inv1(V0, V1) :- father(V1, V2), father(V2, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- mother(B, A).",
+            "inv1(A, B) :- father(B, C), father(C, A)."
+          ],
+          "call_sites_abc": [
+            "descendant(A, B) :- inv1(C, B), inv1(A, D)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "amelia",
+              "amy"
+            ],
+            [
+              "amy",
+              "ann"
+            ],
+            [
+              "andy",
+              "ann"
+            ],
+            [
+              "ben",
+              "claire"
+            ],
+            [
+              "bob",
+              "steve"
+            ],
+            [
+              "carol",
+              "andy"
+            ],
+            [
+              "dan",
+              "sara"
+            ],
+            [
+              "emma",
+              "amelia"
+            ],
+            [
+              "gavin",
+              "linda"
+            ],
+            [
+              "liam",
+              "mark"
+            ],
+            [
+              "zoe",
+              "tom"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "amy",
+              "amelia"
+            ],
+            [
+              "ann",
+              "amy"
+            ],
+            [
+              "ann",
+              "andy"
+            ],
+            [
+              "claire",
+              "ben"
+            ],
+            [
+              "steve",
+              "bob"
+            ],
+            [
+              "andy",
+              "carol"
+            ],
+            [
+              "sara",
+              "dan"
+            ],
+            [
+              "amelia",
+              "emma"
+            ],
+            [
+              "linda",
+              "gavin"
+            ],
+            [
+              "mark",
+              "liam"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "artifact_overfit_hybrid",
+          "audit_notes": "Spurious overfit disjunct: mother(B, A) OR paternal_grandfather(B, A), called with disconnected existential vars."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- mother(A, B).\ndescendant(A, B) :- inv1(B, C), inv1(D, A).\ninv1(A, B) :- father(A, C), father(C, B)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 16.194,
+        "score": {
+          "tp": 11,
+          "fn": 0,
+          "tn": 10,
+          "fp": 0,
+          "size": 8,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "spurious_overfit_artifact"
+      },
+      "description": "Sparse-negative kinship descendant task where Popper invents a spurious hybrid overfit predicate (RQ4).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/builtin_kinship_pi",
+      "benchmark": "popper_pi",
+      "domain": "kinship",
+      "source": "popper_builtin:kinship-pi",
+      "target_pred": "grandparent/2",
+      "program_raw": "inv1(V0,V1):- father(V1,V0).\ninv1(V0,V1):- mother(V1,V0).\ngrandparent(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+      "program_abc": "inv1(A, B) :- father(B, A).\ninv1(A, B) :- mother(B, A).\ngrandparent(A, B) :- inv1(B, C), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(3).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(grandparent,2).\nbody_pred(mother,2).\nbody_pred(father,2).\n",
+      "types": {},
+      "directions": {},
+      "body_preds": [
+        "mother/2",
+        "father/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/builtin_kinship_pi/bk.pl",
+      "bk_sample_facts": [
+        "mother(ann,amy).",
+        "mother(ann,andy).",
+        "mother(amy,amelia).",
+        "mother(linda,gavin).",
+        "father(steve,amy).",
+        "father(steve,andy).",
+        "father(gavin,amelia).",
+        "father(andy,spongebob)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- father(V1, V0).",
+            "inv1(V0, V1) :- mother(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- father(B, A).",
+            "inv1(A, B) :- mother(B, A)."
+          ],
+          "call_sites_abc": [
+            "grandparent(A, B) :- inv1(B, C), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "amelia",
+              "amy"
+            ],
+            [
+              "amelia",
+              "gavin"
+            ],
+            [
+              "amy",
+              "ann"
+            ],
+            [
+              "amy",
+              "steve"
+            ],
+            [
+              "andy",
+              "ann"
+            ],
+            [
+              "andy",
+              "steve"
+            ],
+            [
+              "gavin",
+              "linda"
+            ],
+            [
+              "spongebob",
+              "andy"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "amy",
+              "amelia"
+            ],
+            [
+              "gavin",
+              "amelia"
+            ],
+            [
+              "ann",
+              "amy"
+            ],
+            [
+              "steve",
+              "amy"
+            ],
+            [
+              "ann",
+              "andy"
+            ],
+            [
+              "steve",
+              "andy"
+            ],
+            [
+              "linda",
+              "gavin"
+            ],
+            [
+              "andy",
+              "spongebob"
+            ],
+            [
+              "amelia",
+              "ann"
+            ],
+            [
+              "amelia",
+              "steve"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Reversed parent relation (child_parent/2) from father(B, A) OR mother(B, A); untyped bias."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- father(A, B).\ninv1(A, B) :- mother(A, B).\ngrandparent(A, B) :- inv1(C, B), inv1(A, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 0.712,
+        "score": {
+          "tp": 5,
+          "fn": 0,
+          "tn": 1,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary_untyped"
+      },
+      "description": "Built-in Popper kinship-pi task (untyped grandparent from mother/father).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/builtin_zendo1_pi_split",
+      "benchmark": "popper_pi",
+      "domain": "zendo",
+      "source": "popper_builtin:zendo1",
+      "target_pred": "zendo/1",
+      "program_raw": "zendo(V0):- piece(V0,V2),inv1(V2),contact(V1,V2).\ninv1(V0):- upright(V0),contact(V0,V1),red(V0).\ninv1(V0):- red(V1),piece(V0,V1),rhs(V1).\ninv1(V0):- lhs(V0),contact(V0,V1),red(V0).",
+      "program_abc": "zendo(A) :- piece(A, B), inv1(B), contact(C, B).\ninv1(A) :- upright(A), contact(A, B), red(A).\ninv1(A) :- red(B), piece(A, B), rhs(B).\ninv1(A) :- lhs(A), contact(A, B), red(A).",
+      "program_gold": null,
+      "bias_pl": "enable_pi.\nmax_vars(5).\nmax_body(3).\nmax_clauses(3).\n\n%% From the paper: C\u00e9line Hocquette, Andrew Cropper: Relational Program Synthesis with Numerical Reasoning. AAAI 2023: 6425-6433\n\n%% a zendo structure must follow the rule:\n%% zendo(V0):- piece(V0,V2),size(V2,V1),small(V1),contact(V2,V3),red(V3).\n\nhead_pred(zendo,1).\nbody_pred(piece,2).\nbody_pred(contact,2).\nbody_pred(coord1,2).\nbody_pred(coord2,2).\nbody_pred(size,2).\nbody_pred(blue,1).\nbody_pred(green,1).\nbody_pred(red,1).\nbody_pred(small,1).\nbody_pred(medium,1).\nbody_pred(large,1).\nbody_pred(upright,1).\nbody_pred(lhs,1).\nbody_pred(rhs,1).\nbody_pred(strange,1).\n\ntype(zendo,(state,)).\ntype(piece,(state,piece)).\ntype(contact,(piece,piece)).\ntype(coord1,(piece,real)).\ntype(coord2,(piece,real)).\ntype(size,(piece,real)).\ntype(blue,(piece,)).\ntype(green,(piece,)).\ntype(red,(piece,)).\ntype(small,(real,)).\ntype(medium,(real,)).\ntype(large,(real,)).\ntype(upright,(piece,)).\ntype(lhs,(piece,)).\ntype(rhs,(piece,)).\ntype(strange,(piece,)).\n\n%% the state variable in the head is the only state variable allowed in a rule\n",
+      "types": {
+        "zendo": [
+          "state"
+        ],
+        "piece": [
+          "state",
+          "piece"
+        ],
+        "contact": [
+          "piece",
+          "piece"
+        ],
+        "coord1": [
+          "piece",
+          "real"
+        ],
+        "coord2": [
+          "piece",
+          "real"
+        ],
+        "size": [
+          "piece",
+          "real"
+        ],
+        "blue": [
+          "piece"
+        ],
+        "green": [
+          "piece"
+        ],
+        "red": [
+          "piece"
+        ],
+        "small": [
+          "real"
+        ],
+        "medium": [
+          "real"
+        ],
+        "large": [
+          "real"
+        ],
+        "upright": [
+          "piece"
+        ],
+        "lhs": [
+          "piece"
+        ],
+        "rhs": [
+          "piece"
+        ],
+        "strange": [
+          "piece"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "piece/2",
+        "contact/2",
+        "coord1/2",
+        "coord2/2",
+        "size/2",
+        "blue/1",
+        "green/1",
+        "red/1",
+        "small/1",
+        "medium/1",
+        "large/1",
+        "upright/1",
+        "lhs/1",
+        "rhs/1",
+        "strange/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/builtin_zendo1_pi_split/bk.pl",
+      "bk_sample_facts": [
+        "blue(p0_2).",
+        "blue(p10_1).",
+        "blue(p10_3).",
+        "blue(p10_4).",
+        "blue(p11_1).",
+        "blue(p11_4).",
+        "blue(p12_0).",
+        "blue(p13_1).",
+        "blue(p14_1).",
+        "blue(p14_3).",
+        "blue(p15_0).",
+        "blue(p16_0)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- upright(V0), contact(V0, V1), red(V0).",
+            "inv1(V0) :- red(V1), piece(V0, V1), rhs(V1).",
+            "inv1(V0) :- lhs(V0), contact(V0, V1), red(V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- upright(A), contact(A, B), red(A).",
+            "inv1(A) :- red(B), piece(A, B), rhs(B).",
+            "inv1(A) :- lhs(A), contact(A, B), red(A)."
+          ],
+          "call_sites_abc": [
+            "zendo(A) :- piece(A, B), inv1(B), contact(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "4"
+            ],
+            [
+              "8"
+            ],
+            [
+              "10"
+            ],
+            [
+              "13"
+            ],
+            [
+              "15"
+            ],
+            [
+              "19"
+            ],
+            [
+              "32"
+            ],
+            [
+              "37"
+            ],
+            [
+              "38"
+            ],
+            [
+              "p0_0"
+            ],
+            [
+              "p12_1"
+            ],
+            [
+              "p14_0"
+            ],
+            [
+              "p18_0"
+            ],
+            [
+              "p7_1"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "artifact_type_clash",
+          "audit_notes": "Type-conflicting disjunctive artifact on real Zendo1: arg A is type `piece` in clauses 1 & 3 but type `state` in clause 2."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 60.058,
+        "score": {
+          "tp": 20,
+          "fn": 0,
+          "tn": 20,
+          "fp": 0,
+          "size": 16,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunction_split_artifact_or_concept"
+      },
+      "description": "Built-in Zendo1 (5-literal target rule) with enable_pi and max_body(3) forcing helper invention.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/db_academic_lineage",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "academic_grandparent/2",
+      "program_raw": "inv1(V0,V1):- postdoc_mentor(V0,V1).\ninv1(V0,V1):- phd_advisor(V0,V1).\nacademic_grandparent(V0,V1):- inv1(V0,V2),inv1(V2,V1).",
+      "program_abc": "inv1(A, B) :- postdoc_mentor(A, B).\ninv1(A, B) :- phd_advisor(A, B).\nacademic_grandparent(A, B) :- inv1(A, C), inv1(C, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(academic_grandparent,2).\nbody_pred(phd_advisor,2).\nbody_pred(postdoc_mentor,2).\n\ntype(academic_grandparent,(scholar,scholar)).\ntype(phd_advisor,(scholar,scholar)).\ntype(postdoc_mentor,(scholar,scholar)).\n",
+      "types": {
+        "academic_grandparent": [
+          "scholar",
+          "scholar"
+        ],
+        "phd_advisor": [
+          "scholar",
+          "scholar"
+        ],
+        "postdoc_mentor": [
+          "scholar",
+          "scholar"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "phd_advisor/2",
+        "postdoc_mentor/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/db_academic_lineage/bk.pl",
+      "bk_sample_facts": [
+        "phd_advisor(prof_a, prof_b).",
+        "postdoc_mentor(prof_b, prof_c).",
+        "postdoc_mentor(prof_d, prof_e).",
+        "phd_advisor(prof_e, prof_f).",
+        "phd_advisor(prof_a, prof_g).",
+        "phd_advisor(prof_g, prof_h).",
+        "postdoc_mentor(prof_c, prof_i).",
+        "postdoc_mentor(prof_i, prof_j)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- postdoc_mentor(V0, V1).",
+            "inv1(V0, V1) :- phd_advisor(V0, V1)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- postdoc_mentor(A, B).",
+            "inv1(A, B) :- phd_advisor(A, B)."
+          ],
+          "call_sites_abc": [
+            "academic_grandparent(A, B) :- inv1(A, C), inv1(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "prof_a",
+              "prof_b"
+            ],
+            [
+              "prof_a",
+              "prof_g"
+            ],
+            [
+              "prof_b",
+              "prof_c"
+            ],
+            [
+              "prof_c",
+              "prof_i"
+            ],
+            [
+              "prof_d",
+              "prof_e"
+            ],
+            [
+              "prof_e",
+              "prof_f"
+            ],
+            [
+              "prof_g",
+              "prof_h"
+            ],
+            [
+              "prof_i",
+              "prof_j"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "prof_b",
+              "prof_a"
+            ],
+            [
+              "prof_g",
+              "prof_a"
+            ],
+            [
+              "prof_c",
+              "prof_b"
+            ],
+            [
+              "prof_i",
+              "prof_c"
+            ],
+            [
+              "prof_e",
+              "prof_d"
+            ],
+            [
+              "prof_f",
+              "prof_e"
+            ],
+            [
+              "prof_h",
+              "prof_g"
+            ],
+            [
+              "prof_j",
+              "prof_i"
+            ],
+            [
+              "prof_a",
+              "prof_c"
+            ],
+            [
+              "prof_a",
+              "prof_i"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_canonical_binary",
+          "audit_notes": "Direct academic mentor (mentor_mentee/2) from phd_advisor OR postdoc_mentor in canonical order."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- postdoc_mentor(B, A).\ninv1(A, B) :- phd_advisor(B, A).\nacademic_grandparent(A, B) :- inv1(C, A), inv1(B, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 1.671,
+        "score": {
+          "tp": 5,
+          "fn": 0,
+          "tn": 7,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary"
+      },
+      "description": "Academic grandparent across phd_advisor/2 and postdoc_mentor/2.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/db_access_control",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "can_access/2",
+      "program_raw": "inv1(V0,V1):- direct_role(V1,V0).\ninv1(V0,V1):- temp_role(V1,V0).\ncan_access(V0,V1):- inv1(V2,V0),write_perm(V2,V1).\ncan_access(V0,V1):- inv1(V2,V0),read_perm(V2,V1).",
+      "program_abc": "inv1(A, B) :- direct_role(B, A).\ninv1(A, B) :- temp_role(B, A).\ncan_access(A, B) :- inv1(C, A), write_perm(C, B).\ncan_access(A, B) :- inv1(C, A), read_perm(C, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(3).\nmax_body(2).\nmax_clauses(5).\nenable_pi.\n\nhead_pred(can_access,2).\nbody_pred(direct_role,2).\nbody_pred(temp_role,2).\nbody_pred(read_perm,2).\nbody_pred(write_perm,2).\n\ntype(can_access,(user,resource)).\ntype(direct_role,(user,role)).\ntype(temp_role,(user,role)).\ntype(read_perm,(role,resource)).\ntype(write_perm,(role,resource)).\n",
+      "types": {
+        "can_access": [
+          "user",
+          "resource"
+        ],
+        "direct_role": [
+          "user",
+          "role"
+        ],
+        "temp_role": [
+          "user",
+          "role"
+        ],
+        "read_perm": [
+          "role",
+          "resource"
+        ],
+        "write_perm": [
+          "role",
+          "resource"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "direct_role/2",
+        "temp_role/2",
+        "read_perm/2",
+        "write_perm/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/db_access_control/bk.pl",
+      "bk_sample_facts": [
+        "direct_role(u_alice, dev).",
+        "temp_role(u_bob, qa).",
+        "direct_role(u_carol, ops).",
+        "temp_role(u_dave, dev).",
+        "read_perm(dev, repo_a).",
+        "write_perm(dev, repo_b).",
+        "read_perm(qa, staging_db).",
+        "write_perm(ops, prod_db).",
+        "read_perm(ops, logs)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- direct_role(V1, V0).",
+            "inv1(V0, V1) :- temp_role(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- direct_role(B, A).",
+            "inv1(A, B) :- temp_role(B, A)."
+          ],
+          "call_sites_abc": [
+            "can_access(A, B) :- inv1(C, A), write_perm(C, B).",
+            "can_access(A, B) :- inv1(C, A), read_perm(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "dev",
+              "u_alice"
+            ],
+            [
+              "dev",
+              "u_dave"
+            ],
+            [
+              "ops",
+              "u_carol"
+            ],
+            [
+              "qa",
+              "u_bob"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "u_alice",
+              "dev"
+            ],
+            [
+              "u_dave",
+              "dev"
+            ],
+            [
+              "u_carol",
+              "ops"
+            ],
+            [
+              "u_bob",
+              "qa"
+            ],
+            [
+              "dev",
+              "u_carol"
+            ],
+            [
+              "dev",
+              "u_bob"
+            ],
+            [
+              "dev",
+              "dev"
+            ],
+            [
+              "dev",
+              "qa"
+            ],
+            [
+              "dev",
+              "ops"
+            ],
+            [
+              "dev",
+              "repo_a"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Cross-type reversed assignment: role_user(Role, User) from direct_role(User, Role) OR temp_role(User, Role)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- direct_role(A, B).\ninv1(A, B) :- temp_role(A, B).\ncan_access(A, B) :- inv1(A, C), write_perm(C, B).\ncan_access(A, B) :- inv1(A, C), read_perm(C, B)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 2.383,
+        "score": {
+          "tp": 7,
+          "fn": 0,
+          "tn": 6,
+          "fp": 0,
+          "size": 10,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "multi_predicate_invention_multitype"
+      },
+      "description": "RBAC user access via direct/inherited role and read/write permission (multi-type double PI).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/db_conflict_of_interest",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "indirect_conflict/2",
+      "program_raw": "inv1(V0,V1):- advisor(V1,V0).\ninv1(V0,V1):- coauthor(V1,V0).\nindirect_conflict(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+      "program_abc": "inv1(A, B) :- advisor(B, A).\ninv1(A, B) :- coauthor(B, A).\nindirect_conflict(A, B) :- inv1(B, C), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(indirect_conflict,2).\nbody_pred(coauthor,2).\nbody_pred(advisor,2).\n\ntype(indirect_conflict,(researcher,researcher)).\ntype(coauthor,(researcher,researcher)).\ntype(advisor,(researcher,researcher)).\n",
+      "types": {
+        "indirect_conflict": [
+          "researcher",
+          "researcher"
+        ],
+        "coauthor": [
+          "researcher",
+          "researcher"
+        ],
+        "advisor": [
+          "researcher",
+          "researcher"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "coauthor/2",
+        "advisor/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/db_conflict_of_interest/bk.pl",
+      "bk_sample_facts": [
+        "coauthor(r1, r2).",
+        "advisor(r2, r3).",
+        "advisor(r4, r5).",
+        "coauthor(r5, r6).",
+        "advisor(r1, r7).",
+        "advisor(r7, r8).",
+        "coauthor(r3, r9).",
+        "coauthor(r9, r10)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- advisor(V1, V0).",
+            "inv1(V0, V1) :- coauthor(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- advisor(B, A).",
+            "inv1(A, B) :- coauthor(B, A)."
+          ],
+          "call_sites_abc": [
+            "indirect_conflict(A, B) :- inv1(B, C), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "r10",
+              "r9"
+            ],
+            [
+              "r2",
+              "r1"
+            ],
+            [
+              "r3",
+              "r2"
+            ],
+            [
+              "r5",
+              "r4"
+            ],
+            [
+              "r6",
+              "r5"
+            ],
+            [
+              "r7",
+              "r1"
+            ],
+            [
+              "r8",
+              "r7"
+            ],
+            [
+              "r9",
+              "r3"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "r9",
+              "r10"
+            ],
+            [
+              "r1",
+              "r2"
+            ],
+            [
+              "r2",
+              "r3"
+            ],
+            [
+              "r4",
+              "r5"
+            ],
+            [
+              "r5",
+              "r6"
+            ],
+            [
+              "r1",
+              "r7"
+            ],
+            [
+              "r7",
+              "r8"
+            ],
+            [
+              "r3",
+              "r9"
+            ],
+            [
+              "r10",
+              "r1"
+            ],
+            [
+              "r10",
+              "r2"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Reversed academic tie: collaborator_or_advisee(B, A) from advisor(B, A) OR coauthor(B, A)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- advisor(A, B).\ninv1(A, B) :- coauthor(A, B).\nindirect_conflict(A, B) :- inv1(C, B), inv1(A, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 1.765,
+        "score": {
+          "tp": 5,
+          "fn": 0,
+          "tn": 12,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary"
+      },
+      "description": "Two-hop academic conflict of interest across coauthor/2 and advisor/2 covering all 4 hop pairs.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/db_course_prereq_chain",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "any_prereq/2",
+      "program_raw": "any_prereq(V0,V1):- inv1(V1,V0).\ninv1(V0,V1):- mandatory_prereq(V1,V0).\ninv1(V0,V1):- recommended_prereq(V1,V0).\nany_prereq(V0,V1):- any_prereq(V2,V1),inv1(V2,V0).",
+      "program_abc": "any_prereq(A, B) :- inv1(B, A).\ninv1(A, B) :- mandatory_prereq(B, A).\ninv1(A, B) :- recommended_prereq(B, A).\nany_prereq(A, B) :- any_prereq(C, B), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(4).\nenable_pi.\nenable_recursion.\n\nhead_pred(any_prereq,2).\nbody_pred(mandatory_prereq,2).\nbody_pred(recommended_prereq,2).\n\ntype(any_prereq,(course,course)).\ntype(mandatory_prereq,(course,course)).\ntype(recommended_prereq,(course,course)).\n",
+      "types": {
+        "any_prereq": [
+          "course",
+          "course"
+        ],
+        "mandatory_prereq": [
+          "course",
+          "course"
+        ],
+        "recommended_prereq": [
+          "course",
+          "course"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "mandatory_prereq/2",
+        "recommended_prereq/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/db_course_prereq_chain/bk.pl",
+      "bk_sample_facts": [
+        "mandatory_prereq(cs101, cs102).",
+        "mandatory_prereq(cs102, cs201).",
+        "recommended_prereq(cs201, cs301).",
+        "recommended_prereq(math101, cs201).",
+        "mandatory_prereq(cs301, cs401).",
+        "mandatory_prereq(math101, math201).",
+        "recommended_prereq(math201, ml301)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- mandatory_prereq(V1, V0).",
+            "inv1(V0, V1) :- recommended_prereq(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- mandatory_prereq(B, A).",
+            "inv1(A, B) :- recommended_prereq(B, A)."
+          ],
+          "call_sites_abc": [
+            "any_prereq(A, B) :- inv1(B, A).",
+            "any_prereq(A, B) :- any_prereq(C, B), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "cs102",
+              "cs101"
+            ],
+            [
+              "cs201",
+              "cs102"
+            ],
+            [
+              "cs201",
+              "math101"
+            ],
+            [
+              "cs301",
+              "cs201"
+            ],
+            [
+              "cs401",
+              "cs301"
+            ],
+            [
+              "math201",
+              "math101"
+            ],
+            [
+              "ml301",
+              "math201"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "cs101",
+              "cs102"
+            ],
+            [
+              "cs102",
+              "cs201"
+            ],
+            [
+              "math101",
+              "cs201"
+            ],
+            [
+              "cs201",
+              "cs301"
+            ],
+            [
+              "cs301",
+              "cs401"
+            ],
+            [
+              "math101",
+              "math201"
+            ],
+            [
+              "math201",
+              "ml301"
+            ],
+            [
+              "cs102",
+              "cs102"
+            ],
+            [
+              "cs102",
+              "math101"
+            ],
+            [
+              "cs102",
+              "cs301"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Reversed direct prerequisite: course_prereq(Course, Prereq) used inside recursive any_prereq/2."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "any_prereq(A, B) :- inv1(A, B).\ninv1(A, B) :- mandatory_prereq(A, B).\ninv1(A, B) :- recommended_prereq(A, B).\nany_prereq(A, B) :- any_prereq(C, B), inv1(A, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 40.587,
+        "score": {
+          "tp": 9,
+          "fn": 0,
+          "tn": 7,
+          "fp": 0,
+          "size": 9,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "recursive_with_disjunctive_pi"
+      },
+      "description": "Recursive prerequisite chain over mandatory and recommended prerequisites.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/db_trade_chain_ternary",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "transferred_twice/3",
+      "program_raw": "inv1(V0,V1,V2):- gifted(V1,V0,V2).\ninv1(V0,V1,V2):- sold(V1,V0,V2).\ntransferred_twice(V0,V1,V2):- inv1(V3,V0,V2),inv1(V1,V3,V2).",
+      "program_abc": "inv1(A, B, C) :- gifted(B, A, C).\ninv1(A, B, C) :- sold(B, A, C).\ntransferred_twice(A, B, C) :- inv1(D, A, C), inv1(B, D, C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(transferred_twice,3).\nbody_pred(sold,3).\nbody_pred(gifted,3).\n\ntype(transferred_twice,(person,person,item)).\ntype(sold,(person,person,item)).\ntype(gifted,(person,person,item)).\n",
+      "types": {
+        "transferred_twice": [
+          "person",
+          "person",
+          "item"
+        ],
+        "sold": [
+          "person",
+          "person",
+          "item"
+        ],
+        "gifted": [
+          "person",
+          "person",
+          "item"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "sold/3",
+        "gifted/3"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/db_trade_chain_ternary/bk.pl",
+      "bk_sample_facts": [
+        "sold(alice, bob, guitar).",
+        "gifted(bob, carol, guitar).",
+        "gifted(dave, eve, watch).",
+        "sold(eve, frank, watch).",
+        "sold(alice, dave, book).",
+        "sold(dave, grace, book).",
+        "gifted(carol, heidi, ring).",
+        "gifted(heidi, ivan, ring).",
+        "sold(frank, grace, bike).",
+        "gifted(bob, dave, lamp)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 3,
+          "clauses_raw": [
+            "inv1(V0, V1, V2) :- gifted(V1, V0, V2).",
+            "inv1(V0, V1, V2) :- sold(V1, V0, V2)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B, C) :- gifted(B, A, C).",
+            "inv1(A, B, C) :- sold(B, A, C)."
+          ],
+          "call_sites_abc": [
+            "transferred_twice(A, B, C) :- inv1(D, A, C), inv1(B, D, C)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "bob",
+              "alice",
+              "guitar"
+            ],
+            [
+              "carol",
+              "bob",
+              "guitar"
+            ],
+            [
+              "dave",
+              "alice",
+              "book"
+            ],
+            [
+              "dave",
+              "bob",
+              "lamp"
+            ],
+            [
+              "eve",
+              "dave",
+              "watch"
+            ],
+            [
+              "frank",
+              "eve",
+              "watch"
+            ],
+            [
+              "grace",
+              "dave",
+              "book"
+            ],
+            [
+              "grace",
+              "frank",
+              "bike"
+            ],
+            [
+              "heidi",
+              "carol",
+              "ring"
+            ],
+            [
+              "ivan",
+              "heidi",
+              "ring"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "bob",
+              "alice",
+              "book"
+            ],
+            [
+              "bob",
+              "alice",
+              "lamp"
+            ],
+            [
+              "bob",
+              "alice",
+              "watch"
+            ],
+            [
+              "bob",
+              "alice",
+              "bike"
+            ],
+            [
+              "bob",
+              "alice",
+              "ring"
+            ],
+            [
+              "bob",
+              "alice",
+              "alice"
+            ],
+            [
+              "bob",
+              "alice",
+              "bob"
+            ],
+            [
+              "bob",
+              "alice",
+              "carol"
+            ],
+            [
+              "bob",
+              "alice",
+              "dave"
+            ],
+            [
+              "bob",
+              "alice",
+              "eve"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_ternary",
+          "audit_notes": "Ternary transfer with swapped 1st/2nd args: receiver_sender_item(Receiver, Sender, Item) from sold/gifted(Sender, Receiver, Item)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 2.122,
+        "score": {
+          "tp": 4,
+          "fn": 0,
+          "tn": 8,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_ternary"
+      },
+      "description": "Two-step item ownership transfer across sold(Person,Person,Item) and gifted(Person,Person,Item) \u2014 ternary PI!",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/db_vendor_supply_double_pi",
+      "benchmark": "popper_pi",
+      "domain": "relational_db",
+      "source": "popper_custom_pi",
+      "target_pred": "can_source/2",
+      "program_raw": "inv1(V0,V1):- backup_vendor(V1,V0).\ninv1(V0,V1):- primary_vendor(V1,V0).\ncan_source(V0,V1):- manufactures(V2,V1),inv1(V2,V0).\ncan_source(V0,V1):- inv1(V2,V0),distributes(V2,V1).",
+      "program_abc": "inv1(A, B) :- backup_vendor(B, A).\ninv1(A, B) :- primary_vendor(B, A).\ncan_source(A, B) :- manufactures(C, B), inv1(C, A).\ncan_source(A, B) :- inv1(C, A), distributes(C, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(3).\nmax_body(2).\nmax_clauses(5).\nenable_pi.\n\nhead_pred(can_source,2).\nbody_pred(primary_vendor,2).\nbody_pred(backup_vendor,2).\nbody_pred(manufactures,2).\nbody_pred(distributes,2).\n\ntype(can_source,(client,item)).\ntype(primary_vendor,(client,vendor)).\ntype(backup_vendor,(client,vendor)).\ntype(manufactures,(vendor,item)).\ntype(distributes,(vendor,item)).\n",
+      "types": {
+        "can_source": [
+          "client",
+          "item"
+        ],
+        "primary_vendor": [
+          "client",
+          "vendor"
+        ],
+        "backup_vendor": [
+          "client",
+          "vendor"
+        ],
+        "manufactures": [
+          "vendor",
+          "item"
+        ],
+        "distributes": [
+          "vendor",
+          "item"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "primary_vendor/2",
+        "backup_vendor/2",
+        "manufactures/2",
+        "distributes/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/db_vendor_supply_double_pi/bk.pl",
+      "bk_sample_facts": [
+        "primary_vendor(acme, alpha).",
+        "backup_vendor(acme, beta).",
+        "primary_vendor(globex, gamma).",
+        "backup_vendor(globex, delta).",
+        "primary_vendor(initech, epsilon).",
+        "backup_vendor(initech, zeta).",
+        "manufactures(alpha, bolt).",
+        "distributes(alpha, nut).",
+        "distributes(beta, washer).",
+        "manufactures(beta, screw).",
+        "manufactures(gamma, gear).",
+        "distributes(delta, spring)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- backup_vendor(V1, V0).",
+            "inv1(V0, V1) :- primary_vendor(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- backup_vendor(B, A).",
+            "inv1(A, B) :- primary_vendor(B, A)."
+          ],
+          "call_sites_abc": [
+            "can_source(A, B) :- manufactures(C, B), inv1(C, A).",
+            "can_source(A, B) :- inv1(C, A), distributes(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "alpha",
+              "acme"
+            ],
+            [
+              "beta",
+              "acme"
+            ],
+            [
+              "delta",
+              "globex"
+            ],
+            [
+              "epsilon",
+              "initech"
+            ],
+            [
+              "gamma",
+              "globex"
+            ],
+            [
+              "zeta",
+              "initech"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "acme",
+              "alpha"
+            ],
+            [
+              "acme",
+              "beta"
+            ],
+            [
+              "globex",
+              "delta"
+            ],
+            [
+              "initech",
+              "epsilon"
+            ],
+            [
+              "globex",
+              "gamma"
+            ],
+            [
+              "initech",
+              "zeta"
+            ],
+            [
+              "alpha",
+              "globex"
+            ],
+            [
+              "alpha",
+              "initech"
+            ],
+            [
+              "alpha",
+              "alpha"
+            ],
+            [
+              "alpha",
+              "beta"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Cross-type reversed vendor relation: vendor_client(Vendor, Client) from primary/backup_vendor(Client, Vendor)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- backup_vendor(A, B).\ninv1(A, B) :- primary_vendor(A, B).\ncan_source(A, B) :- manufactures(C, B), inv1(A, C).\ncan_source(A, B) :- inv1(A, C), distributes(C, B)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 2.353,
+        "score": {
+          "tp": 8,
+          "fn": 0,
+          "tn": 10,
+          "fp": 0,
+          "size": 10,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "multi_predicate_invention_multitype"
+      },
+      "description": "Client can obtain item via primary/backup vendor that manufactures/distributes item across all 4 combos (2-predicate invention).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/game_queen_two_steps",
+      "benchmark": "popper_pi",
+      "domain": "games",
+      "source": "popper_custom_pi",
+      "target_pred": "two_queen_steps/2",
+      "program_raw": "inv1(V0,V1):- bishop_step(V1,V0).\ninv1(V0,V1):- rook_step(V1,V0).\ntwo_queen_steps(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+      "program_abc": "inv1(A, B) :- bishop_step(B, A).\ninv1(A, B) :- rook_step(B, A).\ntwo_queen_steps(A, B) :- inv1(B, C), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(two_queen_steps,2).\nbody_pred(rook_step,2).\nbody_pred(bishop_step,2).\n\ntype(two_queen_steps,(square,square)).\ntype(rook_step,(square,square)).\ntype(bishop_step,(square,square)).\n",
+      "types": {
+        "two_queen_steps": [
+          "square",
+          "square"
+        ],
+        "rook_step": [
+          "square",
+          "square"
+        ],
+        "bishop_step": [
+          "square",
+          "square"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "rook_step/2",
+        "bishop_step/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/game_queen_two_steps/bk.pl",
+      "bk_sample_facts": [
+        "rook_step(a1, a2). rook_step(a2, a3). rook_step(a1, b1). rook_step(b1, c1).",
+        "rook_step(b2, b3). rook_step(b2, c2). rook_step(c2, c3).",
+        "bishop_step(a1, b2). bishop_step(b2, c3). bishop_step(a2, b3). bishop_step(b1, c2).",
+        "bishop_step(c1, b2). bishop_step(b2, a3)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- bishop_step(V1, V0).",
+            "inv1(V0, V1) :- rook_step(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- bishop_step(B, A).",
+            "inv1(A, B) :- rook_step(B, A)."
+          ],
+          "call_sites_abc": [
+            "two_queen_steps(A, B) :- inv1(B, C), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "a2",
+              "a1"
+            ],
+            [
+              "a3",
+              "a2"
+            ],
+            [
+              "a3",
+              "b2"
+            ],
+            [
+              "b1",
+              "a1"
+            ],
+            [
+              "b2",
+              "a1"
+            ],
+            [
+              "b2",
+              "c1"
+            ],
+            [
+              "b3",
+              "a2"
+            ],
+            [
+              "b3",
+              "b2"
+            ],
+            [
+              "c1",
+              "b1"
+            ],
+            [
+              "c2",
+              "b1"
+            ],
+            [
+              "c2",
+              "b2"
+            ],
+            [
+              "c3",
+              "b2"
+            ],
+            [
+              "c3",
+              "c2"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "a1",
+              "a2"
+            ],
+            [
+              "a2",
+              "a3"
+            ],
+            [
+              "b2",
+              "a3"
+            ],
+            [
+              "a1",
+              "b1"
+            ],
+            [
+              "a1",
+              "b2"
+            ],
+            [
+              "c1",
+              "b2"
+            ],
+            [
+              "a2",
+              "b3"
+            ],
+            [
+              "b2",
+              "b3"
+            ],
+            [
+              "b1",
+              "c1"
+            ],
+            [
+              "b1",
+              "c2"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Reversed single queen move: dest_origin_queen_step(Dest, Origin) from rook_step OR bishop_step."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- bishop_step(A, B).\ninv1(A, B) :- rook_step(A, B).\ntwo_queen_steps(A, B) :- inv1(C, B), inv1(A, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 2.048,
+        "score": {
+          "tp": 8,
+          "fn": 0,
+          "tn": 7,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary_game"
+      },
+      "description": "Board piece moves two steps where each step is a rook_step or bishop_step (invents queen_step).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/graph_four_hop_path",
+      "benchmark": "popper_pi",
+      "domain": "graphs",
+      "source": "popper_custom_pi",
+      "target_pred": "four_hop/2",
+      "program_raw": "inv1(V0,V1):- edge(V1,V2),edge(V2,V0).\nfour_hop(V0,V1):- inv1(V2,V0),inv1(V1,V2).",
+      "program_abc": "inv1(A, B) :- edge(B, C), edge(C, A).\nfour_hop(A, B) :- inv1(C, A), inv1(B, C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(3).\nmax_body(2).\nmax_clauses(2).\nenable_pi.\n\nhead_pred(four_hop,2).\nbody_pred(edge,2).\n\ntype(four_hop,(node,node)).\ntype(edge,(node,node)).\n",
+      "types": {
+        "four_hop": [
+          "node",
+          "node"
+        ],
+        "edge": [
+          "node",
+          "node"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "edge/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/graph_four_hop_path/bk.pl",
+      "bk_sample_facts": [
+        "edge(a1, a2).",
+        "edge(a2, a3).",
+        "edge(a3, a4).",
+        "edge(a4, a5).",
+        "edge(a5, a6).",
+        "edge(b1, b2).",
+        "edge(b2, b3).",
+        "edge(b3, b4).",
+        "edge(b4, b5).",
+        "edge(c1, c2).",
+        "edge(c2, c3).",
+        "edge(c3, c4)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- edge(V1, V2), edge(V2, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- edge(B, C), edge(C, A)."
+          ],
+          "call_sites_abc": [
+            "four_hop(A, B) :- inv1(C, A), inv1(B, C)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "a3",
+              "a1"
+            ],
+            [
+              "a4",
+              "a2"
+            ],
+            [
+              "a5",
+              "a3"
+            ],
+            [
+              "a6",
+              "a4"
+            ],
+            [
+              "b3",
+              "b1"
+            ],
+            [
+              "b4",
+              "b2"
+            ],
+            [
+              "b5",
+              "b3"
+            ],
+            [
+              "c3",
+              "c1"
+            ],
+            [
+              "c4",
+              "c2"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "a1",
+              "a3"
+            ],
+            [
+              "a2",
+              "a4"
+            ],
+            [
+              "a3",
+              "a5"
+            ],
+            [
+              "a4",
+              "a6"
+            ],
+            [
+              "b1",
+              "b3"
+            ],
+            [
+              "b2",
+              "b4"
+            ],
+            [
+              "b3",
+              "b5"
+            ],
+            [
+              "c1",
+              "c3"
+            ],
+            [
+              "c2",
+              "c4"
+            ],
+            [
+              "a3",
+              "a2"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_macro",
+          "audit_notes": "Reversed 2-hop directed walk: edge(B, C), edge(C, A) -> target_two_hop_source(Target, Source)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- edge(A, C), edge(C, B).\nfour_hop(A, B) :- inv1(A, C), inv1(C, B)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 0.216,
+        "score": {
+          "tp": 3,
+          "fn": 0,
+          "tn": 9,
+          "fp": 0,
+          "size": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunctive_macro_binary"
+      },
+      "description": "Four-hop directed path from edge/2 with max_body(2) (pure conjunctive macro-invention: two_hop).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/graph_pkg_indirect_dep",
+      "benchmark": "popper_pi",
+      "domain": "graphs",
+      "source": "popper_custom_pi",
+      "target_pred": "indirect_dep/2",
+      "program_raw": "inv1(V0,V1):- depends(V1,V0).\ninv1(V0,V1):- requires(V1,V0).\nindirect_dep(V0,V1):- inv1(V2,V0),inv1(V1,V2).",
+      "program_abc": "inv1(A, B) :- depends(B, A).\ninv1(A, B) :- requires(B, A).\nindirect_dep(A, B) :- inv1(C, A), inv1(B, C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(3).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(indirect_dep,2).\nbody_pred(depends,2).\nbody_pred(requires,2).\n\ntype(indirect_dep,(package,package)).\ntype(depends,(package,package)).\ntype(requires,(package,package)).\n",
+      "types": {
+        "indirect_dep": [
+          "package",
+          "package"
+        ],
+        "depends": [
+          "package",
+          "package"
+        ],
+        "requires": [
+          "package",
+          "package"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "depends/2",
+        "requires/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/graph_pkg_indirect_dep/bk.pl",
+      "bk_sample_facts": [
+        "depends(app, web).",
+        "depends(web, http).",
+        "depends(http, tls).",
+        "depends(cli, parser).",
+        "requires(web, logger).",
+        "requires(logger, fmt).",
+        "requires(parser, lexer).",
+        "requires(app, linter).",
+        "requires(linter, ast)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- depends(V1, V0).",
+            "inv1(V0, V1) :- requires(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- depends(B, A).",
+            "inv1(A, B) :- requires(B, A)."
+          ],
+          "call_sites_abc": [
+            "indirect_dep(A, B) :- inv1(C, A), inv1(B, C)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "ast",
+              "linter"
+            ],
+            [
+              "fmt",
+              "logger"
+            ],
+            [
+              "http",
+              "web"
+            ],
+            [
+              "lexer",
+              "parser"
+            ],
+            [
+              "linter",
+              "app"
+            ],
+            [
+              "logger",
+              "web"
+            ],
+            [
+              "parser",
+              "cli"
+            ],
+            [
+              "tls",
+              "http"
+            ],
+            [
+              "web",
+              "app"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "linter",
+              "ast"
+            ],
+            [
+              "logger",
+              "fmt"
+            ],
+            [
+              "web",
+              "http"
+            ],
+            [
+              "parser",
+              "lexer"
+            ],
+            [
+              "app",
+              "linter"
+            ],
+            [
+              "web",
+              "logger"
+            ],
+            [
+              "cli",
+              "parser"
+            ],
+            [
+              "http",
+              "tls"
+            ],
+            [
+              "app",
+              "web"
+            ],
+            [
+              "ast",
+              "logger"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Reversed direct package dependency: dependency_package(Dep, Pkg) from depends/requires(Pkg, Dep)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- depends(A, B).\ninv1(A, B) :- requires(A, B).\nindirect_dep(A, B) :- inv1(A, C), inv1(C, B)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 1.751,
+        "score": {
+          "tp": 6,
+          "fn": 0,
+          "tn": 8,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary"
+      },
+      "description": "Two-step software package dependency over runtime depends/2 and build requires/2.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/graph_two_hop_transit",
+      "benchmark": "popper_pi",
+      "domain": "graphs",
+      "source": "popper_custom_pi",
+      "target_pred": "two_hop_route/2",
+      "program_raw": "inv1(V0,V1):- road(V0,V1).\ninv1(V0,V1):- rail(V0,V1).\ntwo_hop_route(V0,V1):- inv1(V0,V2),inv1(V2,V1).",
+      "program_abc": "inv1(A, B) :- road(A, B).\ninv1(A, B) :- rail(A, B).\ntwo_hop_route(A, B) :- inv1(A, C), inv1(C, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(3).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(two_hop_route,2).\nbody_pred(road,2).\nbody_pred(rail,2).\n\ntype(two_hop_route,(city,city)).\ntype(road,(city,city)).\ntype(rail,(city,city)).\n",
+      "types": {
+        "two_hop_route": [
+          "city",
+          "city"
+        ],
+        "road": [
+          "city",
+          "city"
+        ],
+        "rail": [
+          "city",
+          "city"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "road/2",
+        "rail/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/graph_two_hop_transit/bk.pl",
+      "bk_sample_facts": [
+        "road(london, oxford).",
+        "road(oxford, bristol).",
+        "road(bristol, cardiff).",
+        "road(york, leeds).",
+        "road(edinburgh, glasgow).",
+        "rail(london, cambridge).",
+        "rail(cambridge, norwich).",
+        "rail(oxford, birmingham).",
+        "rail(birmingham, manchester).",
+        "rail(leeds, manchester).",
+        "rail(glasgow, aberdeen).",
+        "rail(cardiff, swansea)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- road(V0, V1).",
+            "inv1(V0, V1) :- rail(V0, V1)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- road(A, B).",
+            "inv1(A, B) :- rail(A, B)."
+          ],
+          "call_sites_abc": [
+            "two_hop_route(A, B) :- inv1(A, C), inv1(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "birmingham",
+              "manchester"
+            ],
+            [
+              "bristol",
+              "cardiff"
+            ],
+            [
+              "cambridge",
+              "norwich"
+            ],
+            [
+              "cardiff",
+              "swansea"
+            ],
+            [
+              "edinburgh",
+              "glasgow"
+            ],
+            [
+              "glasgow",
+              "aberdeen"
+            ],
+            [
+              "leeds",
+              "manchester"
+            ],
+            [
+              "london",
+              "cambridge"
+            ],
+            [
+              "london",
+              "oxford"
+            ],
+            [
+              "oxford",
+              "birmingham"
+            ],
+            [
+              "oxford",
+              "bristol"
+            ],
+            [
+              "york",
+              "leeds"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "manchester",
+              "birmingham"
+            ],
+            [
+              "cardiff",
+              "bristol"
+            ],
+            [
+              "norwich",
+              "cambridge"
+            ],
+            [
+              "swansea",
+              "cardiff"
+            ],
+            [
+              "glasgow",
+              "edinburgh"
+            ],
+            [
+              "aberdeen",
+              "glasgow"
+            ],
+            [
+              "manchester",
+              "leeds"
+            ],
+            [
+              "cambridge",
+              "london"
+            ],
+            [
+              "oxford",
+              "london"
+            ],
+            [
+              "birmingham",
+              "oxford"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_canonical_binary",
+          "audit_notes": "Direct transit link (origin_dest_link/2) from road OR rail in canonical order."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- road(B, A).\ninv1(A, B) :- rail(B, A).\ntwo_hop_route(A, B) :- inv1(C, A), inv1(B, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 4.183,
+        "score": {
+          "tp": 8,
+          "fn": 0,
+          "tn": 10,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary"
+      },
+      "description": "Two-hop transit route between cities using road or rail links.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/graph_undirected_two_hop",
+      "benchmark": "popper_pi",
+      "domain": "graphs",
+      "source": "popper_custom_pi",
+      "target_pred": "undirected_two_hop/2",
+      "program_raw": "inv1(V0,V1):- edge(V1,V0).\ninv1(V0,V1):- edge(V0,V1).\nundirected_two_hop(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+      "program_abc": "inv1(A, B) :- edge(B, A).\ninv1(A, B) :- edge(A, B).\nundirected_two_hop(A, B) :- inv1(B, C), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(undirected_two_hop,2).\nbody_pred(edge,2).\n\ntype(undirected_two_hop,(node,node)).\ntype(edge,(node,node)).\n",
+      "types": {
+        "undirected_two_hop": [
+          "node",
+          "node"
+        ],
+        "edge": [
+          "node",
+          "node"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "edge/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/graph_undirected_two_hop/bk.pl",
+      "bk_sample_facts": [
+        "edge(n1, n2).",
+        "edge(n3, n2).",
+        "edge(n3, n4).",
+        "edge(n5, n4).",
+        "edge(n6, n7).",
+        "edge(n7, n8).",
+        "edge(n9, n8)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- edge(V1, V0).",
+            "inv1(V0, V1) :- edge(V0, V1)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- edge(B, A).",
+            "inv1(A, B) :- edge(A, B)."
+          ],
+          "call_sites_abc": [
+            "undirected_two_hop(A, B) :- inv1(B, C), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "n1",
+              "n2"
+            ],
+            [
+              "n2",
+              "n1"
+            ],
+            [
+              "n2",
+              "n3"
+            ],
+            [
+              "n3",
+              "n2"
+            ],
+            [
+              "n3",
+              "n4"
+            ],
+            [
+              "n4",
+              "n3"
+            ],
+            [
+              "n4",
+              "n5"
+            ],
+            [
+              "n5",
+              "n4"
+            ],
+            [
+              "n6",
+              "n7"
+            ],
+            [
+              "n7",
+              "n6"
+            ],
+            [
+              "n7",
+              "n8"
+            ],
+            [
+              "n8",
+              "n7"
+            ],
+            [
+              "n8",
+              "n9"
+            ],
+            [
+              "n9",
+              "n8"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "n1",
+              "n1"
+            ],
+            [
+              "n1",
+              "n3"
+            ],
+            [
+              "n1",
+              "n4"
+            ],
+            [
+              "n1",
+              "n5"
+            ],
+            [
+              "n1",
+              "n7"
+            ],
+            [
+              "n1",
+              "n6"
+            ],
+            [
+              "n1",
+              "n8"
+            ],
+            [
+              "n1",
+              "n9"
+            ],
+            [
+              "n2",
+              "n2"
+            ],
+            [
+              "n2",
+              "n4"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_symmetric_binary",
+          "audit_notes": "Symmetric adjacency closure (adjacent_nodes/2) from edge(A, B) OR edge(B, A)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 0.532,
+        "score": {
+          "tp": 12,
+          "fn": 0,
+          "tn": 8,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "symmetric_closure_pi"
+      },
+      "description": "Undirected 2-hop walk over a directed edge/2 graph (invents symmetric adjacent/2).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/kinship_grandparent_typed",
+      "benchmark": "popper_pi",
+      "domain": "kinship",
+      "source": "popper_custom_pi",
+      "target_pred": "grandparent/2",
+      "program_raw": "inv1(V0,V1):- mother(V1,V0).\ninv1(V0,V1):- father(V1,V0).\ngrandparent(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+      "program_abc": "inv1(A, B) :- mother(B, A).\ninv1(A, B) :- father(B, A).\ngrandparent(A, B) :- inv1(B, C), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(3).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(grandparent,2).\nbody_pred(mother,2).\nbody_pred(father,2).\n\ntype(grandparent,(person,person)).\ntype(mother,(person,person)).\ntype(father,(person,person)).\n",
+      "types": {
+        "grandparent": [
+          "person",
+          "person"
+        ],
+        "mother": [
+          "person",
+          "person"
+        ],
+        "father": [
+          "person",
+          "person"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "mother/2",
+        "father/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/kinship_grandparent_typed/bk.pl",
+      "bk_sample_facts": [
+        "mother(ann, amy).",
+        "mother(ann, andy).",
+        "mother(amy, amelia).",
+        "mother(linda, gavin).",
+        "mother(amelia, emma).",
+        "mother(claire, ben).",
+        "mother(sara, dan).",
+        "father(steve, amy).",
+        "father(steve, andy).",
+        "father(gavin, amelia).",
+        "father(andy, bob).",
+        "father(bob, carol)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- mother(V1, V0).",
+            "inv1(V0, V1) :- father(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- mother(B, A).",
+            "inv1(A, B) :- father(B, A)."
+          ],
+          "call_sites_abc": [
+            "grandparent(A, B) :- inv1(B, C), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "amelia",
+              "amy"
+            ],
+            [
+              "amelia",
+              "gavin"
+            ],
+            [
+              "amy",
+              "ann"
+            ],
+            [
+              "amy",
+              "steve"
+            ],
+            [
+              "andy",
+              "ann"
+            ],
+            [
+              "andy",
+              "steve"
+            ],
+            [
+              "ben",
+              "claire"
+            ],
+            [
+              "ben",
+              "tom"
+            ],
+            [
+              "bob",
+              "andy"
+            ],
+            [
+              "carol",
+              "bob"
+            ],
+            [
+              "dan",
+              "mark"
+            ],
+            [
+              "dan",
+              "sara"
+            ],
+            [
+              "emma",
+              "amelia"
+            ],
+            [
+              "gavin",
+              "linda"
+            ],
+            [
+              "liam",
+              "dan"
+            ],
+            [
+              "zoe",
+              "ben"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "amy",
+              "amelia"
+            ],
+            [
+              "gavin",
+              "amelia"
+            ],
+            [
+              "ann",
+              "amy"
+            ],
+            [
+              "steve",
+              "amy"
+            ],
+            [
+              "ann",
+              "andy"
+            ],
+            [
+              "steve",
+              "andy"
+            ],
+            [
+              "claire",
+              "ben"
+            ],
+            [
+              "tom",
+              "ben"
+            ],
+            [
+              "andy",
+              "bob"
+            ],
+            [
+              "bob",
+              "carol"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Typed reversed parent relation (child_parent/2) from mother(B, A) OR father(B, A)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- mother(A, B).\ninv1(A, B) :- father(A, B).\ngrandparent(A, B) :- inv1(C, B), inv1(A, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 0.856,
+        "score": {
+          "tp": 12,
+          "fn": 0,
+          "tn": 10,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary"
+      },
+      "description": "Typed grandparent(Person, Person) from mother/2 and father/2.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/kinship_great_grandparent",
+      "benchmark": "popper_pi",
+      "domain": "kinship",
+      "source": "popper_custom_pi",
+      "target_pred": "great_grandparent/2",
+      "program_raw": "inv1(V0,V1):- mother(V1,V0).\ninv1(V0,V1):- father(V1,V0).\ngreat_grandparent(V0,V1):- inv1(V1,V3),inv1(V2,V0),inv1(V3,V2).",
+      "program_abc": "inv1(A, B) :- mother(B, A).\ninv1(A, B) :- father(B, A).\ngreat_grandparent(A, B) :- inv1(B, C), inv1(D, A), inv1(C, D).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(3).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(great_grandparent,2).\nbody_pred(mother,2).\nbody_pred(father,2).\n\ntype(great_grandparent,(person,person)).\ntype(mother,(person,person)).\ntype(father,(person,person)).\n",
+      "types": {
+        "great_grandparent": [
+          "person",
+          "person"
+        ],
+        "mother": [
+          "person",
+          "person"
+        ],
+        "father": [
+          "person",
+          "person"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "mother/2",
+        "father/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/kinship_great_grandparent/bk.pl",
+      "bk_sample_facts": [
+        "mother(ann, amy).",
+        "mother(ann, andy).",
+        "mother(amy, amelia).",
+        "mother(linda, gavin).",
+        "mother(amelia, emma).",
+        "mother(claire, ben).",
+        "mother(sara, dan).",
+        "father(steve, amy).",
+        "father(steve, andy).",
+        "father(gavin, amelia).",
+        "father(andy, bob).",
+        "father(bob, carol)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- mother(V1, V0).",
+            "inv1(V0, V1) :- father(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- mother(B, A).",
+            "inv1(A, B) :- father(B, A)."
+          ],
+          "call_sites_abc": [
+            "great_grandparent(A, B) :- inv1(B, C), inv1(D, A), inv1(C, D)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "amelia",
+              "amy"
+            ],
+            [
+              "amelia",
+              "gavin"
+            ],
+            [
+              "amy",
+              "ann"
+            ],
+            [
+              "amy",
+              "steve"
+            ],
+            [
+              "andy",
+              "ann"
+            ],
+            [
+              "andy",
+              "steve"
+            ],
+            [
+              "ben",
+              "claire"
+            ],
+            [
+              "ben",
+              "tom"
+            ],
+            [
+              "bob",
+              "andy"
+            ],
+            [
+              "carol",
+              "bob"
+            ],
+            [
+              "dan",
+              "mark"
+            ],
+            [
+              "dan",
+              "sara"
+            ],
+            [
+              "emma",
+              "amelia"
+            ],
+            [
+              "gavin",
+              "linda"
+            ],
+            [
+              "liam",
+              "dan"
+            ],
+            [
+              "zoe",
+              "ben"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "amy",
+              "amelia"
+            ],
+            [
+              "gavin",
+              "amelia"
+            ],
+            [
+              "ann",
+              "amy"
+            ],
+            [
+              "steve",
+              "amy"
+            ],
+            [
+              "ann",
+              "andy"
+            ],
+            [
+              "steve",
+              "andy"
+            ],
+            [
+              "claire",
+              "ben"
+            ],
+            [
+              "tom",
+              "ben"
+            ],
+            [
+              "andy",
+              "bob"
+            ],
+            [
+              "bob",
+              "carol"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_reversed_binary",
+          "audit_notes": "Reversed child_parent/2 reused 3 times with scrambled literal order: inv1(B, C), inv1(D, A), inv1(C, D)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- mother(A, B).\ninv1(A, B) :- father(A, B).\ngreat_grandparent(A, B) :- inv1(C, B), inv1(A, D), inv1(D, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 16.785,
+        "score": {
+          "tp": 5,
+          "fn": 0,
+          "tn": 9,
+          "fp": 0,
+          "size": 8,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_3hop_chain"
+      },
+      "description": "Great-grandparent (3-hop parent chain) from mother/2 and father/2.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/list_drop4_macro",
+      "benchmark": "popper_pi",
+      "domain": "lists",
+      "source": "popper_custom_pi",
+      "target_pred": "drop4/2",
+      "program_raw": "inv1(V0,V1):- tail(V0,V2),tail(V2,V1).\ndrop4(V0,V1):- inv1(V0,V2),inv1(V2,V1).",
+      "program_abc": "inv1(A, B) :- tail(A, C), tail(C, B).\ndrop4(A, B) :- inv1(A, C), inv1(C, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(3).\nmax_body(2).\nmax_clauses(2).\nenable_pi.\n\nhead_pred(drop4,2).\nbody_pred(tail,2).\n\ntype(drop4,(list,list)).\ntype(tail,(list,list)).\n",
+      "types": {
+        "drop4": [
+          "list",
+          "list"
+        ],
+        "tail": [
+          "list",
+          "list"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "tail/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/list_drop4_macro/bk.pl",
+      "bk_sample_facts": [
+        "tail([_|T], T)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- tail(V0, V2), tail(V2, V1)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- tail(A, C), tail(C, B)."
+          ],
+          "call_sites_abc": [
+            "drop4(A, B) :- inv1(A, C), inv1(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "[1,2,3,4]",
+              "[3,4]"
+            ],
+            [
+              "[3,4]",
+              "[]"
+            ],
+            [
+              "[a,b,c,d,e]",
+              "[c,d,e]"
+            ],
+            [
+              "[c,d,e]",
+              "[e]"
+            ],
+            [
+              "[p,q,r,s,t]",
+              "[r,s,t]"
+            ],
+            [
+              "[r,s,t]",
+              "[t]"
+            ],
+            [
+              "[x,y,z,w,u,v]",
+              "[z,w,u,v]"
+            ],
+            [
+              "[z,w,u,v]",
+              "[u,v]"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "[3,4]",
+              "[1,2,3,4]"
+            ],
+            [
+              "[]",
+              "[3,4]"
+            ],
+            [
+              "[c,d,e]",
+              "[a,b,c,d,e]"
+            ],
+            [
+              "[e]",
+              "[c,d,e]"
+            ],
+            [
+              "[r,s,t]",
+              "[p,q,r,s,t]"
+            ],
+            [
+              "[t]",
+              "[r,s,t]"
+            ],
+            [
+              "[z,w,u,v]",
+              "[x,y,z,w,u,v]"
+            ],
+            [
+              "[u,v]",
+              "[z,w,u,v]"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_canonical_macro",
+          "audit_notes": "Conjunctive list macro drop2(List, Rest) :- tail(List, Mid), tail(Mid, Rest) in canonical order."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- tail(B, C), tail(C, A).\ndrop4(A, B) :- inv1(C, A), inv1(B, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 0.275,
+        "score": {
+          "tp": 4,
+          "fn": 0,
+          "tn": 6,
+          "fp": 0,
+          "size": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunctive_macro_list"
+      },
+      "description": "Drop 4 elements from a list using tail/2 with max_body(2) (invents drop2/2).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/list_first_two_alnum",
+      "benchmark": "popper_pi",
+      "domain": "lists",
+      "source": "popper_custom_pi",
+      "target_pred": "valid_prefix/1",
+      "program_raw": "inv1(V0):- vowel(V0).\ninv1(V0):- digit(V0).\nvalid_prefix(V0):- second_elem(V0,V1),inv1(V2),first_elem(V0,V2),inv1(V1).",
+      "program_abc": "inv1(A) :- vowel(A).\ninv1(A) :- digit(A).\nvalid_prefix(A) :- second_elem(A, B), inv1(C), first_elem(A, C), inv1(B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(4).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(valid_prefix,1).\nbody_pred(first_elem,2).\nbody_pred(second_elem,2).\nbody_pred(vowel,1).\nbody_pred(digit,1).\nbody_pred(consonant,1).\n\ntype(valid_prefix,(list,)).\ntype(first_elem,(list,element)).\ntype(second_elem,(list,element)).\ntype(vowel,(element,)).\ntype(digit,(element,)).\ntype(consonant,(element,)).\n",
+      "types": {
+        "valid_prefix": [
+          "list"
+        ],
+        "first_elem": [
+          "list",
+          "element"
+        ],
+        "second_elem": [
+          "list",
+          "element"
+        ],
+        "vowel": [
+          "element"
+        ],
+        "digit": [
+          "element"
+        ],
+        "consonant": [
+          "element"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "first_elem/2",
+        "second_elem/2",
+        "vowel/1",
+        "digit/1",
+        "consonant/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/list_first_two_alnum/bk.pl",
+      "bk_sample_facts": [
+        "first_elem([H|_], H).",
+        "second_elem([_,H|_], H).",
+        "vowel(a). vowel(e). vowel(i). vowel(o). vowel(u).",
+        "digit(0). digit(1). digit(2). digit(3). digit(4).",
+        "consonant(b). consonant(c). consonant(d). consonant(k). consonant(m)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- vowel(V0).",
+            "inv1(V0) :- digit(V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- vowel(A).",
+            "inv1(A) :- digit(A)."
+          ],
+          "call_sites_abc": [
+            "valid_prefix(A) :- second_elem(A, B), inv1(C), first_elem(A, C), inv1(B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "0"
+            ],
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "3"
+            ],
+            [
+              "4"
+            ],
+            [
+              "a"
+            ],
+            [
+              "e"
+            ],
+            [
+              "i"
+            ],
+            [
+              "o"
+            ],
+            [
+              "u"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_unary",
+          "audit_notes": "Unary element classifier vowel_or_digit(Elem) from vowel OR digit."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 9.977,
+        "score": {
+          "tp": 5,
+          "fn": 0,
+          "tn": 8,
+          "fp": 0,
+          "size": 9,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_unary_list_element"
+      },
+      "description": "List starts with two elements that are each a vowel or digit (invents unary element classifier).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/robot_double_diagonal",
+      "benchmark": "popper_pi",
+      "domain": "games",
+      "source": "popper_custom_pi",
+      "target_pred": "two_diagonals/2",
+      "program_raw": "two_diagonals(V0,V1):- inv1(V0,V2),inv1(V2,V1).\ninv1(V0,V1):- move_up(V2,V1),move_right(V0,V2).",
+      "program_abc": "two_diagonals(A, B) :- inv1(A, C), inv1(C, B).\ninv1(A, B) :- move_up(C, B), move_right(A, C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(3).\nmax_body(2).\nmax_clauses(2).\nenable_pi.\n\nhead_pred(two_diagonals,2).\nbody_pred(move_right,2).\nbody_pred(move_up,2).\n\ntype(two_diagonals,(state,state)).\ntype(move_right,(state,state)).\ntype(move_up,(state,state)).\n",
+      "types": {
+        "two_diagonals": [
+          "state",
+          "state"
+        ],
+        "move_right": [
+          "state",
+          "state"
+        ],
+        "move_up": [
+          "state",
+          "state"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "move_right/2",
+        "move_up/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/robot_double_diagonal/bk.pl",
+      "bk_sample_facts": [
+        "move_right(s_0_0, s_1_0).",
+        "move_left(s_1_0, s_0_0).",
+        "move_up(s_0_0, s_0_1).",
+        "move_down(s_0_1, s_0_0).",
+        "move_right(s_0_1, s_1_1).",
+        "move_left(s_1_1, s_0_1).",
+        "move_up(s_0_1, s_0_2).",
+        "move_down(s_0_2, s_0_1).",
+        "move_right(s_0_2, s_1_2).",
+        "move_left(s_1_2, s_0_2).",
+        "move_up(s_0_2, s_0_3).",
+        "move_down(s_0_3, s_0_2)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- move_up(V2, V1), move_right(V0, V2)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- move_up(C, B), move_right(A, C)."
+          ],
+          "call_sites_abc": [
+            "two_diagonals(A, B) :- inv1(A, C), inv1(C, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "s_0_0",
+              "s_1_1"
+            ],
+            [
+              "s_0_1",
+              "s_1_2"
+            ],
+            [
+              "s_0_2",
+              "s_1_3"
+            ],
+            [
+              "s_0_3",
+              "s_1_4"
+            ],
+            [
+              "s_1_0",
+              "s_2_1"
+            ],
+            [
+              "s_1_1",
+              "s_2_2"
+            ],
+            [
+              "s_1_2",
+              "s_2_3"
+            ],
+            [
+              "s_1_3",
+              "s_2_4"
+            ],
+            [
+              "s_2_0",
+              "s_3_1"
+            ],
+            [
+              "s_2_1",
+              "s_3_2"
+            ],
+            [
+              "s_2_2",
+              "s_3_3"
+            ],
+            [
+              "s_2_3",
+              "s_3_4"
+            ],
+            [
+              "s_3_0",
+              "s_4_1"
+            ],
+            [
+              "s_3_1",
+              "s_4_2"
+            ],
+            [
+              "s_3_2",
+              "s_4_3"
+            ],
+            [
+              "s_3_3",
+              "s_4_4"
+            ]
+          ],
+          "sampled_neg_tuples": [
+            [
+              "s_1_1",
+              "s_0_0"
+            ],
+            [
+              "s_1_2",
+              "s_0_1"
+            ],
+            [
+              "s_1_3",
+              "s_0_2"
+            ],
+            [
+              "s_1_4",
+              "s_0_3"
+            ],
+            [
+              "s_2_1",
+              "s_1_0"
+            ],
+            [
+              "s_2_2",
+              "s_1_1"
+            ],
+            [
+              "s_2_3",
+              "s_1_2"
+            ],
+            [
+              "s_2_4",
+              "s_1_3"
+            ],
+            [
+              "s_3_1",
+              "s_2_0"
+            ],
+            [
+              "s_3_2",
+              "s_2_1"
+            ]
+          ],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_canonical_macro",
+          "audit_notes": "Diagonal grid macro-action in canonical head order (Start, End) but reversed body order: move_up(C, B), move_right(A, C)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "two_diagonals(A, B) :- inv1(C, A), inv1(B, C).\ninv1(A, B) :- move_up(C, A), move_right(B, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 0.519,
+        "score": {
+          "tp": 5,
+          "fn": 0,
+          "tn": 8,
+          "fp": 0,
+          "size": 6,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunctive_macro_action"
+      },
+      "description": "Robot moves two diagonal steps (right+up twice) with max_body(2) \u2014 invents diagonal macro-action.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/robot_two_horiz_steps",
+      "benchmark": "popper_pi",
+      "domain": "games",
+      "source": "popper_custom_pi",
+      "target_pred": "two_horiz/2",
+      "program_raw": "inv1(V0,V1):- move_left(V1,V0).\ninv1(V0,V1):- move_right(V1,V0).\ntwo_horiz(V0,V1):- inv1(V2,V1),inv1(V2,V0).",
+      "program_abc": "inv1(A, B) :- move_left(B, A).\ninv1(A, B) :- move_right(B, A).\ntwo_horiz(A, B) :- inv1(C, B), inv1(C, A).",
+      "program_gold": null,
+      "bias_pl": "max_vars(3).\nmax_body(2).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(two_horiz,2).\nbody_pred(move_left,2).\nbody_pred(move_right,2).\nbody_pred(move_up,2).\nbody_pred(move_down,2).\n\ntype(two_horiz,(state,state)).\ntype(move_left,(state,state)).\ntype(move_right,(state,state)).\ntype(move_up,(state,state)).\ntype(move_down,(state,state)).\n",
+      "types": {
+        "two_horiz": [
+          "state",
+          "state"
+        ],
+        "move_left": [
+          "state",
+          "state"
+        ],
+        "move_right": [
+          "state",
+          "state"
+        ],
+        "move_up": [
+          "state",
+          "state"
+        ],
+        "move_down": [
+          "state",
+          "state"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "move_left/2",
+        "move_right/2",
+        "move_up/2",
+        "move_down/2"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/robot_two_horiz_steps/bk.pl",
+      "bk_sample_facts": [
+        "move_right(s_0_0, s_1_0).",
+        "move_left(s_1_0, s_0_0).",
+        "move_up(s_0_0, s_0_1).",
+        "move_down(s_0_1, s_0_0).",
+        "move_right(s_0_1, s_1_1).",
+        "move_left(s_1_1, s_0_1).",
+        "move_up(s_0_1, s_0_2).",
+        "move_down(s_0_2, s_0_1).",
+        "move_right(s_0_2, s_1_2).",
+        "move_left(s_1_2, s_0_2).",
+        "move_up(s_0_2, s_0_3).",
+        "move_down(s_0_3, s_0_2)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 2,
+          "clauses_raw": [
+            "inv1(V0, V1) :- move_left(V1, V0).",
+            "inv1(V0, V1) :- move_right(V1, V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A, B) :- move_left(B, A).",
+            "inv1(A, B) :- move_right(B, A)."
+          ],
+          "call_sites_abc": [
+            "two_horiz(A, B) :- inv1(C, B), inv1(C, A)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "s_0_0",
+              "s_1_0"
+            ],
+            [
+              "s_0_1",
+              "s_1_1"
+            ],
+            [
+              "s_0_2",
+              "s_1_2"
+            ],
+            [
+              "s_0_3",
+              "s_1_3"
+            ],
+            [
+              "s_0_4",
+              "s_1_4"
+            ],
+            [
+              "s_1_0",
+              "s_2_0"
+            ],
+            [
+              "s_1_1",
+              "s_2_1"
+            ],
+            [
+              "s_1_2",
+              "s_2_2"
+            ],
+            [
+              "s_1_3",
+              "s_2_3"
+            ],
+            [
+              "s_1_4",
+              "s_2_4"
+            ],
+            [
+              "s_2_0",
+              "s_3_0"
+            ],
+            [
+              "s_2_1",
+              "s_3_1"
+            ],
+            [
+              "s_2_2",
+              "s_3_2"
+            ],
+            [
+              "s_2_3",
+              "s_3_3"
+            ],
+            [
+              "s_2_4",
+              "s_3_4"
+            ],
+            [
+              "s_3_0",
+              "s_4_0"
+            ],
+            [
+              "s_3_1",
+              "s_4_1"
+            ],
+            [
+              "s_3_2",
+              "s_4_2"
+            ],
+            [
+              "s_3_3",
+              "s_4_3"
+            ],
+            [
+              "s_3_4",
+              "s_4_4"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": true,
+          "clause_var_gold": null,
+          "audit_category": "coherent_symmetric_binary",
+          "audit_notes": "Horizontal neighbor step from move_left(B, A) OR move_right(B, A); syntactically reversed BK calls, semantically symmetric on interior grid, joined on first arg C."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [
+        {
+          "swapped_symbol": "inv1/2",
+          "program_abc": "inv1(A, B) :- move_left(A, B).\ninv1(A, B) :- move_right(A, B).\ntwo_horiz(A, B) :- inv1(B, C), inv1(A, C)."
+        }
+      ],
+      "popper_stats": {
+        "runtime_sec": 6.385,
+        "score": {
+          "tp": 6,
+          "fn": 0,
+          "tn": 7,
+          "fp": 0,
+          "size": 7,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_binary_action"
+      },
+      "description": "Robot makes two horizontal moves (left or right each step) \u2014 invents horizontal_step.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/seq_double_valid_token",
+      "benchmark": "popper_pi",
+      "domain": "strings",
+      "source": "popper_custom_pi",
+      "target_pred": "valid_code/1",
+      "program_raw": "inv1(V0):- upper(V0).\ninv1(V0):- digit(V0).\nvalid_code(V0):- inv1(V1),second_char(V0,V2),inv1(V2),first_char(V0,V1).",
+      "program_abc": "inv1(A) :- upper(A).\ninv1(A) :- digit(A).\nvalid_code(A) :- inv1(B), second_char(A, C), inv1(C), first_char(A, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(4).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(valid_code,1).\nbody_pred(first_char,2).\nbody_pred(second_char,2).\nbody_pred(upper,1).\nbody_pred(digit,1).\nbody_pred(lower,1).\n\ntype(valid_code,(token,)).\ntype(first_char,(token,char)).\ntype(second_char,(token,char)).\ntype(upper,(char,)).\ntype(digit,(char,)).\ntype(lower,(char,)).\n",
+      "types": {
+        "valid_code": [
+          "token"
+        ],
+        "first_char": [
+          "token",
+          "char"
+        ],
+        "second_char": [
+          "token",
+          "char"
+        ],
+        "upper": [
+          "char"
+        ],
+        "digit": [
+          "char"
+        ],
+        "lower": [
+          "char"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "first_char/2",
+        "second_char/2",
+        "upper/1",
+        "digit/1",
+        "lower/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/seq_double_valid_token/bk.pl",
+      "bk_sample_facts": [
+        "first_char(s1, c_A). second_char(s1, c_1).",
+        "first_char(s2, c_B). second_char(s2, c_C).",
+        "first_char(s3, c_2). second_char(s3, c_3).",
+        "first_char(s4, c_4). second_char(s4, c_D).",
+        "first_char(s5, c_a). second_char(s5, c_1).",
+        "first_char(s6, c_A). second_char(s6, c_b).",
+        "first_char(s7, c_x). second_char(s7, c_y).",
+        "first_char(s8, c_1). second_char(s8, c_z).",
+        "first_char(s9, c_a). second_char(s9, c_B).",
+        "first_char(s10, c_x). second_char(s10, c_3).",
+        "upper(c_A). upper(c_B). upper(c_C). upper(c_D).",
+        "digit(c_1). digit(c_2). digit(c_3). digit(c_4)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- upper(V0).",
+            "inv1(V0) :- digit(V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- upper(A).",
+            "inv1(A) :- digit(A)."
+          ],
+          "call_sites_abc": [
+            "valid_code(A) :- inv1(B), second_char(A, C), inv1(C), first_char(A, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "c_1"
+            ],
+            [
+              "c_2"
+            ],
+            [
+              "c_3"
+            ],
+            [
+              "c_4"
+            ],
+            [
+              "c_A"
+            ],
+            [
+              "c_B"
+            ],
+            [
+              "c_C"
+            ],
+            [
+              "c_D"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_unary",
+          "audit_notes": "Unary character classifier upper_or_digit_char(Char) from upper OR digit."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 2.413,
+        "score": {
+          "tp": 4,
+          "fn": 0,
+          "tn": 6,
+          "fp": 0,
+          "size": 9,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_unary_char_class"
+      },
+      "description": "Token sequence where both first_char and second_char are upper or digit.",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/trains_coupled_conjunctive_cars",
+      "benchmark": "popper_pi",
+      "domain": "trains",
+      "source": "popper_custom_pi",
+      "target_pred": "eastbound/1",
+      "program_raw": "inv1(V0):- roof_closed(V0),short(V0).\neastbound(V0):- short(V1),coupled(V1,V2),has_car(V0,V1),inv1(V2).",
+      "program_abc": "inv1(A) :- roof_closed(A), short(A).\neastbound(A) :- short(B), coupled(B, C), has_car(A, B), inv1(C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(4).\nmax_clauses(2).\nenable_pi.\n\nhead_pred(eastbound,1).\nbody_pred(has_car,2).\nbody_pred(coupled,2).\nbody_pred(short,1).\nbody_pred(long,1).\nbody_pred(roof_closed,1).\nbody_pred(roof_open,1).\n\ntype(eastbound,(train,)).\ntype(has_car,(train,car)).\ntype(coupled,(car,car)).\ntype(short,(car,)).\ntype(long,(car,)).\ntype(roof_closed,(car,)).\ntype(roof_open,(car,)).\n",
+      "types": {
+        "eastbound": [
+          "train"
+        ],
+        "has_car": [
+          "train",
+          "car"
+        ],
+        "coupled": [
+          "car",
+          "car"
+        ],
+        "short": [
+          "car"
+        ],
+        "long": [
+          "car"
+        ],
+        "roof_closed": [
+          "car"
+        ],
+        "roof_open": [
+          "car"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "has_car/2",
+        "coupled/2",
+        "short/1",
+        "long/1",
+        "roof_closed/1",
+        "roof_open/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/trains_coupled_conjunctive_cars/bk.pl",
+      "bk_sample_facts": [
+        "has_car(t1, c11). has_car(t1, c12). coupled(c11, c12). short(c11). roof_closed(c11). short(c12). roof_closed(c12).",
+        "has_car(t2, c21). has_car(t2, c22). has_car(t2, c23). coupled(c21, c22). coupled(c22, c23). long(c21). short(c22). roof_closed(c22). short(c23). roof_closed(c23).",
+        "has_car(t3, c31). has_car(t3, c32). coupled(c31, c32). short(c31). roof_closed(c31). short(c32). roof_open(c32).",
+        "has_car(t4, c41). has_car(t4, c42). coupled(c41, c42). short(c41). roof_closed(c41). long(c42). roof_closed(c42).",
+        "has_car(t5, c51). has_car(t5, c52). coupled(c51, c52). short(c51). roof_open(c51). short(c52). roof_open(c52).",
+        "has_car(t6, c61). has_car(t6, c62). coupled(c61, c62). long(c61). roof_closed(c61). long(c62). roof_closed(c62).",
+        "has_car(t7, c71). has_car(t7, c72). has_car(t7, c73). coupled(c71, c72). coupled(c72, c73). short(c71). roof_closed(c71). long(c72). short(c73). roof_closed(c73)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- roof_closed(V0), short(V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- roof_closed(A), short(A)."
+          ],
+          "call_sites_abc": [
+            "eastbound(A) :- short(B), coupled(B, C), has_car(A, B), inv1(C)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "c11"
+            ],
+            [
+              "c12"
+            ],
+            [
+              "c22"
+            ],
+            [
+              "c23"
+            ],
+            [
+              "c31"
+            ],
+            [
+              "c41"
+            ],
+            [
+              "c71"
+            ],
+            [
+              "c73"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_unary",
+          "audit_notes": "Conjunctive car class short_closed_car(Car) :- roof_closed(Car), short(Car)."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 1.594,
+        "score": {
+          "tp": 2,
+          "fn": 0,
+          "tn": 5,
+          "fp": 0,
+          "size": 8,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "conjunctive_unary_object_property"
+      },
+      "description": "Train has two coupled cars both satisfying conjunctive property (short & roof_closed) with max_body(3).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/trains_two_special_cars",
+      "benchmark": "popper_pi",
+      "domain": "trains",
+      "source": "popper_custom_pi",
+      "target_pred": "eastbound/1",
+      "program_raw": "inv1(V0):- roof_closed(V0).\ninv1(V0):- short(V0).\neastbound(V0):- inv1(V2),inv1(V1),coupled(V1,V2),has_car(V0,V2).",
+      "program_abc": "inv1(A) :- roof_closed(A).\ninv1(A) :- short(A).\neastbound(A) :- inv1(B), inv1(C), coupled(C, B), has_car(A, B).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(4).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(eastbound,1).\nbody_pred(has_car,2).\nbody_pred(coupled,2).\nbody_pred(short,1).\nbody_pred(long,1).\nbody_pred(roof_closed,1).\nbody_pred(roof_open,1).\n\ntype(eastbound,(train,)).\ntype(has_car,(train,car)).\ntype(coupled,(car,car)).\ntype(short,(car,)).\ntype(long,(car,)).\ntype(roof_closed,(car,)).\ntype(roof_open,(car,)).\n",
+      "types": {
+        "eastbound": [
+          "train"
+        ],
+        "has_car": [
+          "train",
+          "car"
+        ],
+        "coupled": [
+          "car",
+          "car"
+        ],
+        "short": [
+          "car"
+        ],
+        "long": [
+          "car"
+        ],
+        "roof_closed": [
+          "car"
+        ],
+        "roof_open": [
+          "car"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "has_car/2",
+        "coupled/2",
+        "short/1",
+        "long/1",
+        "roof_closed/1",
+        "roof_open/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/trains_two_special_cars/bk.pl",
+      "bk_sample_facts": [
+        "has_car(t1, c11). has_car(t1, c12). coupled(c11, c12). short(c11). roof_closed(c12).",
+        "has_car(t2, c21). has_car(t2, c22). coupled(c21, c22). short(c21). short(c22).",
+        "has_car(t3, c31). has_car(t3, c32). coupled(c31, c32). roof_closed(c31). roof_closed(c32).",
+        "has_car(t4, c41). has_car(t4, c42). coupled(c41, c42). roof_closed(c41). short(c42).",
+        "has_car(t5, c51). has_car(t5, c52). coupled(c51, c52). long(c51). roof_open(c51). short(c52).",
+        "has_car(t6, c61). has_car(t6, c62). coupled(c61, c62). roof_closed(c61). long(c62). roof_open(c62).",
+        "has_car(t7, c71). has_car(t7, c72). coupled(c71, c72). long(c71). roof_open(c71). long(c72). roof_open(c72).",
+        "has_car(t8, c81). has_car(t8, c82). coupled(c81, c82). short(c81). long(c82). roof_open(c82).",
+        "has_car(t9, c91). has_car(t9, c92). coupled(c91, c92). long(c91). roof_open(c91). roof_closed(c92).",
+        "has_car(t10, c101). has_car(t10, c102). short(c101). roof_closed(c102)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- roof_closed(V0).",
+            "inv1(V0) :- short(V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- roof_closed(A).",
+            "inv1(A) :- short(A)."
+          ],
+          "call_sites_abc": [
+            "eastbound(A) :- inv1(B), inv1(C), coupled(C, B), has_car(A, B)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "c101"
+            ],
+            [
+              "c102"
+            ],
+            [
+              "c11"
+            ],
+            [
+              "c12"
+            ],
+            [
+              "c21"
+            ],
+            [
+              "c22"
+            ],
+            [
+              "c31"
+            ],
+            [
+              "c32"
+            ],
+            [
+              "c41"
+            ],
+            [
+              "c42"
+            ],
+            [
+              "c52"
+            ],
+            [
+              "c61"
+            ],
+            [
+              "c81"
+            ],
+            [
+              "c92"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "borderline_disjunction",
+          "audit_notes": "Task-specific disjunctive car property (roof_closed OR short): logically clean but lacks a concise standard English noun."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 4.918,
+        "score": {
+          "tp": 4,
+          "fn": 0,
+          "tn": 6,
+          "fp": 0,
+          "size": 9,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_unary_object_property"
+      },
+      "description": "Train has two coupled cars (coupled(Car,Car)) both satisfying a disjunctive car property (short or roof_closed).",
+      "notes": ""
+    },
+    {
+      "id": "popper_pi/zendo_contact_colored_pair",
+      "benchmark": "popper_pi",
+      "domain": "zendo",
+      "source": "popper_custom_pi",
+      "target_pred": "zendo/1",
+      "program_raw": "inv1(V0):- yellow(V0).\ninv1(V0):- red(V0).\nzendo(V0):- inv1(V2),inv1(V1),piece(V0,V1),contact(V2,V1).",
+      "program_abc": "inv1(A) :- yellow(A).\ninv1(A) :- red(A).\nzendo(A) :- inv1(B), inv1(C), piece(A, C), contact(B, C).",
+      "program_gold": null,
+      "bias_pl": "max_vars(4).\nmax_body(4).\nmax_clauses(3).\nenable_pi.\n\nhead_pred(zendo,1).\nbody_pred(piece,2).\nbody_pred(contact,2).\nbody_pred(red,1).\nbody_pred(yellow,1).\nbody_pred(blue,1).\nbody_pred(green,1).\n\ntype(zendo,(state,)).\ntype(piece,(state,piece)).\ntype(contact,(piece,piece)).\ntype(red,(piece,)).\ntype(yellow,(piece,)).\ntype(blue,(piece,)).\ntype(green,(piece,)).\n",
+      "types": {
+        "zendo": [
+          "state"
+        ],
+        "piece": [
+          "state",
+          "piece"
+        ],
+        "contact": [
+          "piece",
+          "piece"
+        ],
+        "red": [
+          "piece"
+        ],
+        "yellow": [
+          "piece"
+        ],
+        "blue": [
+          "piece"
+        ],
+        "green": [
+          "piece"
+        ]
+      },
+      "directions": {},
+      "body_preds": [
+        "piece/2",
+        "contact/2",
+        "red/1",
+        "yellow/1",
+        "blue/1",
+        "green/1"
+      ],
+      "bk_path": "benchmarks/popper_pi/tasks/zendo_contact_colored_pair/bk.pl",
+      "bk_sample_facts": [
+        "piece(s1, p11). piece(s1, p12). contact(p11, p12). red(p11). yellow(p12).",
+        "piece(s2, p21). piece(s2, p22). contact(p21, p22). red(p21). red(p22).",
+        "piece(s3, p31). piece(s3, p32). contact(p31, p32). yellow(p31). yellow(p32).",
+        "piece(s4, p41). piece(s4, p42). contact(p41, p42). yellow(p41). red(p42).",
+        "piece(s5, p51). piece(s5, p52). contact(p51, p52). red(p51). blue(p52).",
+        "piece(s6, p61). piece(s6, p62). contact(p61, p62). blue(p61). yellow(p62).",
+        "piece(s7, p71). piece(s7, p72). contact(p71, p72). blue(p71). green(p72).",
+        "piece(s8, p81). piece(s8, p82). red(p81). yellow(p82)."
+      ],
+      "invented_predicates": [
+        {
+          "symbol": "inv1",
+          "arity": 1,
+          "clauses_raw": [
+            "inv1(V0) :- yellow(V0).",
+            "inv1(V0) :- red(V0)."
+          ],
+          "clauses_abc": [
+            "inv1(A) :- yellow(A).",
+            "inv1(A) :- red(A)."
+          ],
+          "call_sites_abc": [
+            "zendo(A) :- inv1(B), inv1(C), piece(A, C), contact(B, C)."
+          ],
+          "sampled_pos_tuples": [
+            [
+              "p11"
+            ],
+            [
+              "p12"
+            ],
+            [
+              "p21"
+            ],
+            [
+              "p22"
+            ],
+            [
+              "p31"
+            ],
+            [
+              "p32"
+            ],
+            [
+              "p41"
+            ],
+            [
+              "p42"
+            ],
+            [
+              "p51"
+            ],
+            [
+              "p62"
+            ],
+            [
+              "p81"
+            ],
+            [
+              "p82"
+            ]
+          ],
+          "sampled_neg_tuples": [],
+          "gold_name": null,
+          "gold_relational_name": null,
+          "gold_lexical_name": null,
+          "gold_arg_types": null,
+          "is_asymmetric_binary": false,
+          "clause_var_gold": null,
+          "audit_category": "coherent_unary",
+          "audit_notes": "Unary piece classifier warm_colored_piece(Piece) from yellow OR red."
+        }
+      ],
+      "clause_var_gold_all": null,
+      "swapped_variants": [],
+      "popper_stats": {
+        "runtime_sec": 4.361,
+        "score": {
+          "tp": 4,
+          "fn": 0,
+          "tn": 4,
+          "fp": 0,
+          "size": 9,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "expected_pattern": "disjunctive_unary_object_property"
+      },
+      "description": "Zendo scene has two touching pieces that are both warm-colored (red or yellow).",
+      "notes": ""
+    }
+  ]
+}

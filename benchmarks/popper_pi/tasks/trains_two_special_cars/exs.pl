@@ -1,0 +1,10 @@
+pos(eastbound(t1)).
+pos(eastbound(t2)).
+pos(eastbound(t3)).
+pos(eastbound(t4)).
+neg(eastbound(t5)).
+neg(eastbound(t6)).
+neg(eastbound(t7)).
+neg(eastbound(t8)).
+neg(eastbound(t9)).
+neg(eastbound(t10)).

@@ -1,0 +1,12 @@
+pos(academic_grandparent(prof_a, prof_c)).
+pos(academic_grandparent(prof_d, prof_f)).
+pos(academic_grandparent(prof_a, prof_h)).
+pos(academic_grandparent(prof_b, prof_i)).
+pos(academic_grandparent(prof_c, prof_j)).
+neg(academic_grandparent(prof_a, prof_b)).
+neg(academic_grandparent(prof_c, prof_a)).
+neg(academic_grandparent(prof_a, prof_i)).
+neg(academic_grandparent(prof_d, prof_e)).
+neg(academic_grandparent(prof_f, prof_d)).
+neg(academic_grandparent(prof_a, prof_f)).
+neg(academic_grandparent(prof_g, prof_c)).

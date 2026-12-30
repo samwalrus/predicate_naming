@@ -1,0 +1,13 @@
+pos(two_horiz(s_0_0, s_2_0)).
+pos(two_horiz(s_2_0, s_0_0)).
+pos(two_horiz(s_1_1, s_3_1)).
+pos(two_horiz(s_2_2, s_2_2)).
+pos(two_horiz(s_1_0, s_1_0)).
+pos(two_horiz(s_4_3, s_2_3)).
+neg(two_horiz(s_0_0, s_1_0)).
+neg(two_horiz(s_0_0, s_3_0)).
+neg(two_horiz(s_0_0, s_0_2)).
+neg(two_horiz(s_0_0, s_1_1)).
+neg(two_horiz(s_1_1, s_2_1)).
+neg(two_horiz(s_2_2, s_2_4)).
+neg(two_horiz(s_0_0, s_2_1)).

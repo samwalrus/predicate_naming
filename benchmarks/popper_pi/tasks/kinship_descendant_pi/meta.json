@@ -1,0 +1,8 @@
+{
+  "task_id": "kinship_descendant_pi",
+  "domain": "kinship",
+  "source": "popper_custom_pi",
+  "description": "Recursive descendant(Descendant, Ancestor) with reversed direction relative to mother/father.",
+  "expected_pattern": "recursive_reversed_direction_pi",
+  "timeout_sec": 45.0
+}

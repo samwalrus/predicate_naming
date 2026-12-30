@@ -1,0 +1,8 @@
+{
+  "task_id": "list_first_two_alnum",
+  "domain": "lists",
+  "source": "popper_custom_pi",
+  "description": "List starts with two elements that are each a vowel or digit (invents unary element classifier).",
+  "expected_pattern": "disjunctive_unary_list_element",
+  "timeout_sec": 30.0
+}

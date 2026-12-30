@@ -1,0 +1,12 @@
+edge(a1, a2).
+edge(a2, a3).
+edge(a3, a4).
+edge(a4, a5).
+edge(a5, a6).
+edge(b1, b2).
+edge(b2, b3).
+edge(b3, b4).
+edge(b4, b5).
+edge(c1, c2).
+edge(c2, c3).
+edge(c3, c4).

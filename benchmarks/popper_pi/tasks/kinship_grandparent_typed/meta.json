@@ -1,0 +1,8 @@
+{
+  "task_id": "kinship_grandparent_typed",
+  "domain": "kinship",
+  "source": "popper_custom_pi",
+  "description": "Typed grandparent(Person, Person) from mother/2 and father/2.",
+  "expected_pattern": "disjunctive_binary",
+  "timeout_sec": 30.0
+}

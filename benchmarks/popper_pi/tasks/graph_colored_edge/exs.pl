@@ -1,0 +1,17 @@
+pos(valid_link(v1, v2)).
+pos(valid_link(v2, v4)).
+pos(valid_link(v1, v4)).
+pos(valid_link(v6, v7)).
+neg(valid_link(v2, v3)).
+neg(valid_link(v3, v4)).
+neg(valid_link(v4, v5)).
+neg(valid_link(v5, v6)).
+neg(valid_link(v7, v8)).
+neg(valid_link(v8, v1)).
+neg(valid_link(v2, v1)).
+neg(valid_link(v4, v1)).
+neg(valid_link(v1, v6)).
+neg(valid_link(v6, v2)).
+neg(valid_link(v4, v7)).
+neg(valid_link(v1, v1)).
+neg(valid_link(v2, v2)).

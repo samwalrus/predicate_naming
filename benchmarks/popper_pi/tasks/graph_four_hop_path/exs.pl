@@ -1,0 +1,12 @@
+pos(four_hop(a1, a5)).
+pos(four_hop(a2, a6)).
+pos(four_hop(b1, b5)).
+neg(four_hop(a1, a2)).
+neg(four_hop(a1, a3)).
+neg(four_hop(a1, a4)).
+neg(four_hop(a1, a6)).
+neg(four_hop(a5, a1)).
+neg(four_hop(b1, b4)).
+neg(four_hop(c1, c4)).
+neg(four_hop(a1, b5)).
+neg(four_hop(b2, b5)).

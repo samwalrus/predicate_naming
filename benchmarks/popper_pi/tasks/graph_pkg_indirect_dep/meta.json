@@ -1,0 +1,8 @@
+{
+  "task_id": "graph_pkg_indirect_dep",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "Two-step software package dependency over runtime depends/2 and build requires/2.",
+  "expected_pattern": "disjunctive_binary",
+  "timeout_sec": 30.0
+}

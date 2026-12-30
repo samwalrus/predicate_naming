@@ -1,0 +1,10 @@
+pos(drop4([a,b,c,d,e], [e])).
+pos(drop4([1,2,3,4], [])).
+pos(drop4([x,y,z,w,u,v], [u,v])).
+pos(drop4([p,q,r,s,t], [t])).
+neg(drop4([a,b,c,d,e], [d,e])).
+neg(drop4([a,b,c,d,e], [c,d,e])).
+neg(drop4([a,b,c,d,e], [])).
+neg(drop4([1,2,3,4], [4])).
+neg(drop4([1,2,3], [])).
+neg(drop4([x,y,z,w,u,v], [w,u,v])).

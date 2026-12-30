@@ -1,0 +1,13 @@
+pos(can_access(u_alice, repo_a)).
+pos(can_access(u_alice, repo_b)).
+pos(can_access(u_bob, staging_db)).
+pos(can_access(u_carol, prod_db)).
+pos(can_access(u_carol, logs)).
+pos(can_access(u_dave, repo_a)).
+pos(can_access(u_dave, repo_b)).
+neg(can_access(u_alice, prod_db)).
+neg(can_access(u_alice, staging_db)).
+neg(can_access(u_bob, repo_a)).
+neg(can_access(u_bob, prod_db)).
+neg(can_access(u_carol, repo_a)).
+neg(can_access(u_dave, logs)).

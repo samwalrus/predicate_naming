@@ -1,0 +1,8 @@
+{
+  "task_id": "robot_double_diagonal",
+  "domain": "games",
+  "source": "popper_custom_pi",
+  "description": "Robot moves two diagonal steps (right+up twice) with max_body(2) \u2014 invents diagonal macro-action.",
+  "expected_pattern": "conjunctive_macro_action",
+  "timeout_sec": 30.0
+}

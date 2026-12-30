@@ -1,0 +1,8 @@
+{
+  "task_id": "kinship_great_grandparent",
+  "domain": "kinship",
+  "source": "popper_custom_pi",
+  "description": "Great-grandparent (3-hop parent chain) from mother/2 and father/2.",
+  "expected_pattern": "disjunctive_3hop_chain",
+  "timeout_sec": 45.0
+}

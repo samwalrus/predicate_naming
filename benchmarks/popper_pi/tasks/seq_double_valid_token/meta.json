@@ -1,0 +1,8 @@
+{
+  "task_id": "seq_double_valid_token",
+  "domain": "strings",
+  "source": "popper_custom_pi",
+  "description": "Token sequence where both first_char and second_char are upper or digit.",
+  "expected_pattern": "disjunctive_unary_char_class",
+  "timeout_sec": 30.0
+}

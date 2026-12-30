@@ -1,0 +1,16 @@
+pos(any_prereq(cs101, cs102)).
+pos(any_prereq(cs101, cs201)).
+pos(any_prereq(cs101, cs301)).
+pos(any_prereq(cs101, cs401)).
+pos(any_prereq(math101, cs201)).
+pos(any_prereq(math101, cs301)).
+pos(any_prereq(math101, cs401)).
+pos(any_prereq(math101, ml301)).
+pos(any_prereq(cs201, cs401)).
+neg(any_prereq(cs401, cs101)).
+neg(any_prereq(cs201, cs101)).
+neg(any_prereq(cs101, math201)).
+neg(any_prereq(cs101, ml301)).
+neg(any_prereq(math201, cs201)).
+neg(any_prereq(cs301, math101)).
+neg(any_prereq(cs101, cs101)).

@@ -1,0 +1,10 @@
+sold(alice, bob, guitar).
+gifted(bob, carol, guitar).
+gifted(dave, eve, watch).
+sold(eve, frank, watch).
+sold(alice, dave, book).
+sold(dave, grace, book).
+gifted(carol, heidi, ring).
+gifted(heidi, ivan, ring).
+sold(frank, grace, bike).
+gifted(bob, dave, lamp).

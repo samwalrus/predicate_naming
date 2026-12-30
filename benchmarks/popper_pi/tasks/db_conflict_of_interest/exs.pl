@@ -1,0 +1,17 @@
+pos(indirect_conflict(r1, r3)).
+pos(indirect_conflict(r1, r8)).
+pos(indirect_conflict(r4, r6)).
+pos(indirect_conflict(r2, r9)).
+pos(indirect_conflict(r3, r10)).
+neg(indirect_conflict(r1, r2)).
+neg(indirect_conflict(r2, r3)).
+neg(indirect_conflict(r3, r1)).
+neg(indirect_conflict(r6, r4)).
+neg(indirect_conflict(r1, r4)).
+neg(indirect_conflict(r1, r9)).
+neg(indirect_conflict(r1, r10)).
+neg(indirect_conflict(r4, r5)).
+neg(indirect_conflict(r8, r1)).
+neg(indirect_conflict(r3, r9)).
+neg(indirect_conflict(r1, r6)).
+neg(indirect_conflict(r4, r8)).

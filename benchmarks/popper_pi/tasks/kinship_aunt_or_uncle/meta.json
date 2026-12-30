@@ -1,0 +1,8 @@
+{
+  "task_id": "kinship_aunt_or_uncle",
+  "domain": "kinship",
+  "source": "popper_custom_pi",
+  "description": "Aunt/uncle from brother/sister and mother/father covering all 4 gender combinations (2-predicate invention).",
+  "expected_pattern": "multi_predicate_invention",
+  "timeout_sec": 60.0
+}

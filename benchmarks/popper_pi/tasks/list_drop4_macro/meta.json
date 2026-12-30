@@ -1,0 +1,8 @@
+{
+  "task_id": "list_drop4_macro",
+  "domain": "lists",
+  "source": "popper_custom_pi",
+  "description": "Drop 4 elements from a list using tail/2 with max_body(2) (invents drop2/2).",
+  "expected_pattern": "conjunctive_macro_list",
+  "timeout_sec": 30.0
+}

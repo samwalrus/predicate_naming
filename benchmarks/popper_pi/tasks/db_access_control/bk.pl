@@ -1,0 +1,9 @@
+direct_role(u_alice, dev).
+temp_role(u_bob, qa).
+direct_role(u_carol, ops).
+temp_role(u_dave, dev).
+read_perm(dev, repo_a).
+write_perm(dev, repo_b).
+read_perm(qa, staging_db).
+write_perm(ops, prod_db).
+read_perm(ops, logs).

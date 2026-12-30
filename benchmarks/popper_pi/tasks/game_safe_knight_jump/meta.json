@@ -1,0 +1,8 @@
+{
+  "task_id": "game_safe_knight_jump",
+  "domain": "games",
+  "source": "popper_custom_pi",
+  "description": "Knight jump between two safe squares (each protected or fortified) across all 4 pairs \u2014 unary square PI.",
+  "expected_pattern": "disjunctive_unary_game",
+  "timeout_sec": 30.0
+}

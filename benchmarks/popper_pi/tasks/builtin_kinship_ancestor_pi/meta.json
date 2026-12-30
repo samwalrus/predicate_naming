@@ -1,0 +1,8 @@
+{
+  "task_id": "builtin_kinship_ancestor_pi",
+  "domain": "kinship",
+  "source": "popper_builtin:kinship-ancestor",
+  "description": "Built-in kinship-ancestor with enable_pi and types added (recursive ancestor via invented parent).",
+  "expected_pattern": "recursive_with_disjunctive_pi",
+  "timeout_sec": 45.0
+}

@@ -1,0 +1,15 @@
+pos(cousin(amelia, bob)).
+pos(cousin(bob, amelia)).
+pos(cousin(amelia, iris)).
+pos(cousin(iris, amelia)).
+pos(cousin(finn, grace)).
+pos(cousin(grace, finn)).
+neg(cousin(amy, andy)).
+neg(cousin(ann, amelia)).
+neg(cousin(amelia, amelia)).
+neg(cousin(bob, bob)).
+neg(cousin(amelia, finn)).
+neg(cousin(bob, iris)).
+neg(cousin(helen, amelia)).
+neg(cousin(clara, grace)).
+neg(cousin(derek, finn)).

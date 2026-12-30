@@ -1,71 +1,156 @@
 # Automatic Predicate & Variable Naming in Predicate Invention
 
-Research workspace investigating **automatic naming of invented predicates and clause variables** in Inductive Logic Programming (ILP), grounded in relational Prolog conventions, type/role structure, and cognitive science theories of human naming.
-
-## Core Thesis & Research Questions
-
-Traditional ILP systems (e.g., Popper, Metagol, Aleph) output learned Horn clauses with opaque invented predicate symbols (`inv1/2`, `p1/2`) and alpha-equivalent positional variables (`A, B, C, D`). In untyped, positional languages like Prolog, variable names and relational predicate names carry both **implicit type/role documentation** and **join-tracking cues**.
-
-This project investigates four research questions:
-
-1. **RQ1 (Joint vs. Predicate-Only Naming):** Does jointly naming **clause variables and invented predicates** (leveraging type/role propagation) outperform renaming predicates in isolation?
-2. **RQ2 (Information Signals):** What is the relative value of:
-   - **Intension** (the defining clause(s) of `inv_k`),
-   - **Type/role metadata** (e.g., Popper's `bias.pl` `type(...)` declarations),
-   - **Pragmatic / call-site context** (parent clauses and sibling predicates), and
-   - **Extension** (sampled positive/negative ground tuples)?
-3. **RQ3 (Naming Styles & Relational Conventions):** How do **relational role-compound names** (`ancestor_descendant/2`, `seller_buyer_item/3`, following Markus Triska's relational Prolog style) compare against **concise lexical/verb names** (`ancestor/2`, `sell/3`) on directionality, human comprehension, and bug detection?
-4. **RQ4 (Nameability & Hallucination):** How often do ILP-invented predicates correspond to coherent, nameable human concepts vs. syntactic compression artifacts—and how often do LLMs hallucinate overly specific constraints?
+*Can machines not only discover new logical concepts from data, but give them honest, human-understandable names—and know when a "discovered concept" isn't a real concept at all?*
 
 ---
 
-## Repository Structure
+## The Problem (For a Lay Reader)
+
+Most modern AI (like deep neural networks) works like a black box: it learns millions of numbers that make good predictions, but it can't easily explain *why*.
+
+There is an older, complementary branch of AI called **Inductive Logic Programming (ILP)**—exemplified by systems like [Popper](https://github.com/logic-and-learning-lab/Popper) and Metagol—that learns explicit, human-readable **logic rules** (written in Prolog) directly from examples. Better yet, when the background vocabulary is missing an important stepping-stone idea, ILP can perform **Predicate Invention**: automatically inventing brand-new intermediate concepts to simplify its rules.
+
+**Here is the catch:** the computer has no idea what to *call* the concepts it invents, or what to call the placeholders (variables) inside its rules.
+
+For example, in our Phase 1 experiments, we gave Popper examples of items changing hands twice via `sold(Seller, Buyer, Item)` and `gifted(Giver, Receiver, Item)`. Popper invented the missing concept of "an ownership transfer" on its own—and printed this:
+
+```prolog
+inv1(A, B, C) :- gifted(B, A, C).
+inv1(A, B, C) :- sold(B, A, C).
+transferred_twice(A, B, C) :- inv1(D, A, C), inv1(B, D, C).
+```
+
+This program is **100% logically correct**, yet painful for a human to read, verify, or debug:
+1. The invented concept is just called `inv1`.
+2. Every variable is an anonymous letter (`A, B, C, D`).
+3. **Subtle trap:** Look closely at `inv1(A, B, C) :- sold(B, A, C)`—Popper silently **flipped the first two arguments backwards**! Position 1 is the *receiver* and Position 2 is the *sender*.
+
+Now compare that to a well-named version of the exact same logic:
+
+```prolog
+receiver_sender_item(Receiver, Sender, Item) :- gifted(Sender, Receiver, Item).
+receiver_sender_item(Receiver, Sender, Item) :- sold(Sender, Receiver, Item).
+transferred_twice(OriginalSender, FinalReceiver, Item) :-
+    receiver_sender_item(MiddlePerson, OriginalSender, Item),
+    receiver_sender_item(FinalReceiver, MiddlePerson, Item).
+```
+
+Suddenly, any reader can see what the rule means in two seconds—and immediately notice if two arguments were accidentally swapped.
+
+If machine-learned logic isn't genuinely readable by humans, we lose the main reason to use symbolic AI in the first place: **transparency, bug-spotting, reuse, and scientific discovery.**
+
+---
+
+## Our Thoughts & Working Ideas So Far
+
+As we dug into the literature ([docs/literature_notes.md](docs/literature_notes.md)) and ran our first real Popper experiments ([docs/phase1_audit.md](docs/phase1_audit.md)), four core ideas have shaped how we think about this problem:
+
+### 1. Name the *variables* and the *predicates* together
+Almost all existing work focuses only on renaming `inv1` while leaving variables as `A, B, C, D`. In an untyped, positional language like Prolog, variable names carry huge cognitive weight: they tell you *what type of thing* sits in each slot and help your brain track which variables join together across scrambled clauses. Naming variables and predicates **jointly**—much like decompilers (`JSNice`, `DIRTY`) jointly infer variable names and types—should help both readability and bug detection.
+
+### 2. Name relations by their *argument roles*, not one-way verbs
+In Prolog, predicates are **relations**, not one-way functions. A verb name like `sell(A, B, C)` or a single noun like `parent(A, B)` hides which argument goes first. Following relational Prolog conventions (e.g., Markus Triska's *The Power of Prolog*), naming a predicate by its ordered argument roles—`seller_buyer_item(Seller, Buyer, Item)`, `ancestor_descendant(Ancestor, Descendant)`, or `child_parent(Child, Parent)`—makes argument order self-documenting. (And higher-order lambdas like SWI-Prolog's `library(yall)` let callers reorder arguments on the fly without inventing duplicate predicates.)
+
+**Why this matters even more than we expected:** In our Phase 1 audit of real Popper outputs, **75% (12 of 16)** of Popper's directional invented predicates came out with **reversed argument order** relative to the background rules (`inv1(A, B) :- mother(B, A)` instead of `mother(A, B)`, `inv1(A, B) :- direct_role(B, A)` instead of `direct_role(A, B)`). Because Popper's search treats `(A, B)` and `(B, A)` as equally cheap, a verb/noun label like `parent/2` or `user_role/2` silently misleads the reader three-quarters of the time.
+
+### 3. Wait—haven't LLMs already "solved" naming?
+For familiar, human-written Python or textbook Prolog, LLMs are already very good at guessing names by statistical pattern-matching over billions of lines of code. **Real ILP predicate invention breaks that pattern-matching in systematic ways:**
+- **Prior override on reversed arguments:** Seeing `grandparent` alongside `mother`/`father` makes an LLM strongly predict `parent/2`—even when the actual rule is reversed (`child_parent/2`).
+- **Confident hallucination on artifacts:** LLMs hate saying *"this isn't a real concept."* When ILP invents a quirky compression shortcut or overfit rule, an unconstrained LLM tends to invent a fluent, plausible-sounding label that misrepresents what the logic actually computes.
+- **Unfamiliar compositional concepts:** When a rule captures a domain-specific combination with no ready-made English word (e.g., `roof_closed(Car) ; short(Car)`), naming becomes a cognitive trade-off between **simplicity and informativeness** (Kemp & Regier, 2012), not dictionary lookup.
+
+Pure symbolic logic alone can't invent English words like `"parent"` from `"mother or father"`, while unconstrained LLMs can't be trusted to stay logically faithful. Our thesis is **neuro-symbolic**: use **exact symbolic analysis** for types, argument direction, join graphs, and artifact detection, and constrain LLMs inside those formal guardrails.
+
+### 4. The deeper connection: Domain Ontologies & Barry Smith's critique
+Naming invented predicates isn't just "code tidying"—it is **data-driven ontology creation**. Almost every predicate Popper invented in Phase 1 maps directly onto a standard formal ontology construct (OWL 2 / Description Logic):
+- `mother ; father` → **Super-property** (`rdfs:subPropertyOf`)
+- `inv1(A, B) :- direct_role(B, A)` → **Inverse property** (`owl:inverseOf`)
+- `edge(A, B) ; edge(B, A)` → **Symmetric closure** (`owl:SymmetricProperty`)
+- `item_in(Order, Item), high_value(Item)` → **Defined existential class** (`Order ⊓ ∃item_in.HighValue`)
+- `sold ; gifted` → **Reified n-ary event** (`OwnershipTransfer`)
+
+This connects directly to philosopher and ontologist **Barry Smith** (*Building Ontologies with Basic Formal Ontology*; Landgrebe & Smith, *Why Machines Will Never Rule the World*). Smith argues that LLMs process *words*, not formal *reality*—so left to themselves they violate strict type disjointness, blur rigid entity types (`Person`) with relational roles (`Seller`, `Buyer`), and fabricate names for arbitrary groupings that aren't genuine universals (such as `short-or-closed-roof car`).
+
+Remarkably, our Phase 1 runs caught Popper producing **exact textbook examples** of these ontological failures—including a real Zendo1 output where `inv1(A)` mixed two disjoint types (`piece` and `state`) across clauses, and a sparse-kinship overfit fusing `mother` with `paternal_grandfather`. Our benchmark lets us **empirically test** where statistical LLMs commit these errors and how much formal symbolic/ontological guardrails prevent them.
+
+---
+
+## Research Questions
+
+1. **RQ1 (Joint vs. Predicate-Only Naming):** Does jointly naming **clause variables and invented predicates** outperform renaming predicates in isolation?
+2. **RQ2 (Information Signals):** What is the relative value of (a) **intension** (the defining rules), (b) **type/role metadata** (`bias.pl` `type(...)` declarations), (c) **pragmatic call-site context**, and (d) **extension** (sampled ground tuples)?
+3. **RQ3 (Naming Styles & Directionality):** How do **relational role-compound names** (`child_parent/2`, `receiver_sender_item/3`) compare against **concise lexical/verb names** (`parent/2`, `transfer/3`) on directionality, human comprehension, and bug detection?
+4. **RQ4 (Ontological Nameability & Hallucination):** How often do ILP-invented predicates correspond to coherent, nameable concepts vs. syntactic/ontological artifacts—and can formal guardrails detect artifacts rather than hallucinating names for them?
+
+---
+
+## Progress So Far
+
+### Phase 1 — Exploratory Corpus & Audit (Complete)
+Full details and tables are in [docs/phase1_audit.md](docs/phase1_audit.md).
+
+- **Benchmark A (`benchmarks/anonymized_gold/`):** **60** SWI-Prolog-verified human-written Prolog programs across **11 domains** (kinship, graphs, relational DBs, lists, strings, numbers, games, trains, Zendo, biomedical, knowledge graphs), containing **64** helper predicates, **440** gold clause-variable labels (including 15 singletons `_`), dual relational + lexical gold names, verified extensional ground tuples, and **31** SWI-Prolog-verified argument-swap variants.
+- **Benchmark B (`benchmarks/popper_pi/`):** **35** Popper 5.0 tasks run across **8 domains**, yielding **26** active clean predicate-invention programs (100% precision & recall) and **27** real Popper-invented predicates, all manually audited and annotated with extensional ground tuples.
+- **Key Phase 1 observations:**
+  - **75%** of directional Popper inventions came out argument-reversed relative to background predicates.
+  - Real artifacts emerged naturally: a **type-clashing disjunct** (`piece` vs. `state`) on built-in `zendo1`, a **spurious overfit hybrid** on sparse kinship negatives, a **borderline non-universal disjunction** (`roof_closed ; short`), and scrambled body literal chains.
+
+### Upcoming Phases
+
+- **Phase 2 — Symbolic Ontological & Type/Role Analyzer + Automated Evaluation Harness:**
+  - Zero-LLM baseline that propagates `bias.pl` domain/range types, detects cross-clause disjointness/type clashes, classifies each predicate's ontological constructor (superclass, super-property, `inverseOf`, symmetric closure, property chain, defined class), tracks exact argument order, applies Prolog variable conventions (`_`, `Elem`/`Elems`, join-variable resolution), and generates `role1_role2` names.
+  - Automated evaluation harness: sub-token/semantic similarity, **Argument-Swap Stress Test**, and **Round-Trip Faithfulness** (giving a separate blind LLM *only* the predicted signature and testing whether its reconstructed Prolog rule matches the original in SWI-Prolog).
+- **Phase 3 — Joint Neuro-Symbolic Naming & Ablations:**
+  - Compare Raw Popper vs. Symbolic Baseline vs. Predicate-Only LLM vs. Joint Variable+Predicate Neuro-Symbolic naming across RQ2 signal ablations and RQ3 style ablations (including Feitelson et al.'s 3-step cognitive scaffold).
+- **Phase 4 — Human Behavioral Study (`study/`):**
+  - Self-contained static web quiz targeting both **CS students** (novices) and **Prolog community forums** (experts), measuring query-prediction accuracy/time, **subtle argument-swap and join-variable bug spotting**, and blind A/B preference.
+
+---
+
+## Repository Layout
 
 ```text
 predicate_naming/
-├── README.md                  # Research plan and quickstart
-├── pyproject.toml             # Python package configuration
+├── README.md                    # Project overview, ideas, and roadmap
+├── pyproject.toml               # Python package configuration
 ├── docs/
-│   └── literature_notes.md    # Literature review (ILP, PL/SE, cognitive science)
-├── src/
-│   └── predicate_naming/      # Symbolic role propagation, LLM pipelines, evaluators
+│   ├── literature_notes.md      # ILP, cognitive science, Prolog, & BFO/ontology notes
+│   └── phase1_audit.md          # Phase 1 corpus stats & empirical audit of Popper PI
+├── src/predicate_naming/
+│   ├── prolog.py                # Prolog AST parser, anonymizer, swapper, SWI-Prolog runner
+│   ├── schema.py                # Unified BenchmarkItem / InventedPredicateRecord schema
+│   ├── popper_runner.py         # Isolated subprocess runner for Popper
+│   └── gold_specs_part{1,2}.py  # 60 curated, executable gold Prolog programs
 ├── benchmarks/
-│   ├── anonymized_gold/       # Human-written Prolog with stripped helper & var names
-│   └── popper_pi/             # Real Popper predicate-invention outputs
-├── scripts/                   # Benchmark runners and analysis scripts
-├── study/                     # Phase 4 web questionnaire (CS students + Prolog forums)
-├── tests/                     # Unit tests
-└── third_party/               # Local copies of Popper and Metagol
+│   ├── anonymized_gold/         # Benchmark A (dataset.json + 60 gold .pl programs)
+│   └── popper_pi/               # Benchmark B (dataset.json, run_summary.json, task suites)
+├── scripts/
+│   ├── build_anonymized_gold.py # Builds & SWI-Prolog-verifies Benchmark A
+│   ├── generate_popper_pi_tasks.py
+│   ├── collect_popper_pi.py     # Runs Popper across tasks & samples extensions
+│   └── annotate_phase1_audit.py # Applies audit taxonomy & computes corpus statistics
+├── study/                       # Phase 4 web questionnaire (upcoming)
+├── tests/                       # Unit & benchmark integrity tests
+└── third_party/                 # Local Popper / Metagol checkouts (gitignored)
 ```
 
 ---
 
-## Systems & Baselines
+## Quickstart
 
-1. **Raw ILP (`inv1(A, B)`):** Unmodified Popper output.
-2. **Symbolic Type/Role Propagation (Zero-LLM):** Propagates `bias.pl` types and background predicate argument roles across unifications; applies Prolog heuristics (list pluralization `X`/`Xs`, singletons `_`, role-conflict tie-breaking); names `inv_k` via head role composition (`role1_role2/2`).
-3. **Predicate-Only LLM Renaming:** Post-hoc predicate renaming baseline (cf. Gentili et al., 2025) leaving variables as `A, B, C`.
-4. **Joint Variable + Predicate Naming:** Resolves clause variable roles first (seeded by symbolic propagation), then names `inv_k` using named variables, call-site context, and sampled groundings—comparing Feitelson's 3-step cognitive scaffold against unconstrained prompting and optional lambda/argument-order canonicalization.
+Requires Python 3.12+ and [SWI-Prolog](https://www.swi-prolog.org/) (`swipl`).
 
----
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python pytest ruff -e .
 
-## 4-Tier Evaluation Plan
+# Run unit & benchmark integrity tests
+.venv/bin/pytest -v
 
-Because human programmers only exact-match each other on identifier names ~6.9% of the time (Feitelson et al., 2022), evaluation relies on a 4-tier ladder rather than exact string match alone:
+# Rebuild & SWI-Prolog-verify Benchmark A (anonymized_gold)
+.venv/bin/python scripts/build_anonymized_gold.py
 
-1. **Tier 1 — Lexical/Semantic Similarity & Argument-Swap Stress Test:** Sub-token F1, embedding similarity, and flipping `(A, B) -> (B, A)` in asymmetric predicates to verify directionality.
-2. **Tier 2 — Round-Trip Faithfulness & Reuse (Automated Communicative Efficiency):** Give a separate blind LLM *only* the predicted signature and background vocabulary; measure logical equivalence / F1 of reconstructed clauses (catches hallucinated constraints, under-specification, and reversed arguments), plus LILO-style downstream reuse.
-3. **Tier 3 — Human Behavioral Study (`study/`):** Within-subjects web quiz targeting both **CS students** (novices) and **Prolog community forums** (experts, e.g., SWI-Prolog Discourse / r/prolog), measuring:
-   - Query prediction accuracy & time (Muggleton et al., 2018),
-   - **Bug-spotting accuracy & speed** on subtle argument-swap and join-variable bugs,
-   - Blind A/B naming-style preference.
-4. **Tier 4 — Diagnostic Error Taxonomy:** Stratified audit of faithfulness, unification role-conflict resolution, and predicate nameability on real Popper outputs.
-
----
-
-## Phased Roadmap
-
-- **Phase 1:** Collect Benchmark A (`anonymized_gold`) and Benchmark B (`popper_pi`) across diverse ILP domains; audit raw Popper-invented predicates.
-- **Phase 2:** Implement the zero-LLM symbolic type/role propagator and Tier 1–2 automated evaluation harness.
-- **Phase 3:** Implement joint variable+predicate naming pipelines and run signal/style ablations.
-- **Phase 4:** Build and deploy the static web study (`study/`) for CS students and Prolog forum users, then analyze novice vs. expert outcomes.
+# Re-run Benchmark B (requires Popper dependencies: clingo, janus-swi, ortools, etc.)
+.venv/bin/python scripts/generate_popper_pi_tasks.py
+.venv/bin/python scripts/collect_popper_pi.py
+```

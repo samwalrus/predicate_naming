@@ -1,0 +1,8 @@
+{
+  "task_id": "graph_two_hop_transit",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "Two-hop transit route between cities using road or rail links.",
+  "expected_pattern": "disjunctive_binary",
+  "timeout_sec": 30.0
+}

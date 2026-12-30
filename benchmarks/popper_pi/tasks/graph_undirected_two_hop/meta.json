@@ -1,0 +1,8 @@
+{
+  "task_id": "graph_undirected_two_hop",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "Undirected 2-hop walk over a directed edge/2 graph (invents symmetric adjacent/2).",
+  "expected_pattern": "symmetric_closure_pi",
+  "timeout_sec": 30.0
+}

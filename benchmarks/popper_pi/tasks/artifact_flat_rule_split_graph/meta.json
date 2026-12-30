@@ -1,0 +1,8 @@
+{
+  "task_id": "artifact_flat_rule_split_graph",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "3-hop typed path a->b->c->d forced through max_body(2) to elicit an arbitrary intermediate split.",
+  "expected_pattern": "conjunction_split_3hop",
+  "timeout_sec": 30.0
+}

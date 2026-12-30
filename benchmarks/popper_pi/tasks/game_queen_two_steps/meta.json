@@ -1,0 +1,8 @@
+{
+  "task_id": "game_queen_two_steps",
+  "domain": "games",
+  "source": "popper_custom_pi",
+  "description": "Board piece moves two steps where each step is a rook_step or bishop_step (invents queen_step).",
+  "expected_pattern": "disjunctive_binary_game",
+  "timeout_sec": 30.0
+}

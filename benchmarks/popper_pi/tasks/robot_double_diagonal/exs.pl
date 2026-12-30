@@ -1,0 +1,13 @@
+pos(two_diagonals(s_0_0, s_2_2)).
+pos(two_diagonals(s_1_0, s_3_2)).
+pos(two_diagonals(s_0_1, s_2_3)).
+pos(two_diagonals(s_2_2, s_4_4)).
+pos(two_diagonals(s_1_2, s_3_4)).
+neg(two_diagonals(s_0_0, s_1_1)).
+neg(two_diagonals(s_0_0, s_2_1)).
+neg(two_diagonals(s_0_0, s_1_2)).
+neg(two_diagonals(s_0_0, s_2_0)).
+neg(two_diagonals(s_0_0, s_0_2)).
+neg(two_diagonals(s_2_2, s_0_0)).
+neg(two_diagonals(s_1_1, s_2_2)).
+neg(two_diagonals(s_0_0, s_3_3)).

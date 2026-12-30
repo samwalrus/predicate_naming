@@ -1,0 +1,8 @@
+{
+  "task_id": "builtin_zendo1_pi_split",
+  "domain": "zendo",
+  "source": "popper_builtin:zendo1",
+  "description": "Built-in Zendo1 (5-literal target rule) with enable_pi and max_body(3) forcing helper invention.",
+  "expected_pattern": "conjunction_split_artifact_or_concept",
+  "timeout_sec": 60.0
+}

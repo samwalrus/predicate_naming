@@ -1,0 +1,8 @@
+{
+  "task_id": "artifact_flat_rule_split_commerce",
+  "domain": "relational_db",
+  "source": "popper_custom_pi",
+  "description": "Single 4-literal flat commerce rule forced through max_body(2) to elicit a syntactic compression split.",
+  "expected_pattern": "conjunction_split_artifact",
+  "timeout_sec": 30.0
+}

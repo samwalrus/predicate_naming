@@ -1,0 +1,9 @@
+depends(app, web).
+depends(web, http).
+depends(http, tls).
+depends(cli, parser).
+requires(web, logger).
+requires(logger, fmt).
+requires(parser, lexer).
+requires(app, linter).
+requires(linter, ast).

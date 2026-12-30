@@ -1,0 +1,12 @@
+road(london, oxford).
+road(oxford, bristol).
+road(bristol, cardiff).
+road(york, leeds).
+road(edinburgh, glasgow).
+rail(london, cambridge).
+rail(cambridge, norwich).
+rail(oxford, birmingham).
+rail(birmingham, manchester).
+rail(leeds, manchester).
+rail(glasgow, aberdeen).
+rail(cardiff, swansea).

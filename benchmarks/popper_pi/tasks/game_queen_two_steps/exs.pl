@@ -1,0 +1,15 @@
+pos(two_queen_steps(a1, a3)).
+pos(two_queen_steps(a1, c1)).
+pos(two_queen_steps(a1, c3)).
+pos(two_queen_steps(a1, b3)).
+pos(two_queen_steps(a1, c2)).
+pos(two_queen_steps(c1, a3)).
+pos(two_queen_steps(c1, c3)).
+pos(two_queen_steps(b1, c3)).
+neg(two_queen_steps(a1, a2)).
+neg(two_queen_steps(a1, b1)).
+neg(two_queen_steps(a1, b2)).
+neg(two_queen_steps(a3, a1)).
+neg(two_queen_steps(c3, a1)).
+neg(two_queen_steps(b2, a1)).
+neg(two_queen_steps(b3, c1)).

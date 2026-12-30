@@ -1,0 +1,8 @@
+{
+  "task_id": "db_conflict_of_interest",
+  "domain": "relational_db",
+  "source": "popper_custom_pi",
+  "description": "Two-hop academic conflict of interest across coauthor/2 and advisor/2 covering all 4 hop pairs.",
+  "expected_pattern": "disjunctive_binary",
+  "timeout_sec": 30.0
+}

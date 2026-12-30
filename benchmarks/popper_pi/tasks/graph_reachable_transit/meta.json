@@ -1,0 +1,8 @@
+{
+  "task_id": "graph_reachable_transit",
+  "domain": "graphs",
+  "source": "popper_custom_pi",
+  "description": "Recursive transit reachability over road and rail network.",
+  "expected_pattern": "recursive_with_disjunctive_pi",
+  "timeout_sec": 45.0
+}

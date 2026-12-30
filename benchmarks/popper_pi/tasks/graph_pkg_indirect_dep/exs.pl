@@ -1,0 +1,14 @@
+pos(indirect_dep(app, http)).
+pos(indirect_dep(app, logger)).
+pos(indirect_dep(app, ast)).
+pos(indirect_dep(web, tls)).
+pos(indirect_dep(web, fmt)).
+pos(indirect_dep(cli, lexer)).
+neg(indirect_dep(app, web)).
+neg(indirect_dep(app, tls)).
+neg(indirect_dep(http, web)).
+neg(indirect_dep(web, app)).
+neg(indirect_dep(cli, parser)).
+neg(indirect_dep(app, lexer)).
+neg(indirect_dep(logger, fmt)).
+neg(indirect_dep(linter, ast)).

@@ -1,0 +1,8 @@
+{
+  "task_id": "builtin_kinship_pi",
+  "domain": "kinship",
+  "source": "popper_builtin:kinship-pi",
+  "description": "Built-in Popper kinship-pi task (untyped grandparent from mother/father).",
+  "expected_pattern": "disjunctive_binary_untyped",
+  "timeout_sec": 30.0
+}

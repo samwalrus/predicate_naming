@@ -1,0 +1,8 @@
+{
+  "task_id": "kinship_cousin",
+  "domain": "kinship",
+  "source": "popper_custom_pi",
+  "description": "Cousin(Person, Person) via shared sibling parents (tests inv1=parent used with reversed var positions).",
+  "expected_pattern": "disjunctive_binary_join",
+  "timeout_sec": 45.0
+}

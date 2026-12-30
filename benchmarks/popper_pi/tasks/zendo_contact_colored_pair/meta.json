@@ -1,0 +1,8 @@
+{
+  "task_id": "zendo_contact_colored_pair",
+  "domain": "zendo",
+  "source": "popper_custom_pi",
+  "description": "Zendo scene has two touching pieces that are both warm-colored (red or yellow).",
+  "expected_pattern": "disjunctive_unary_object_property",
+  "timeout_sec": 45.0
+}

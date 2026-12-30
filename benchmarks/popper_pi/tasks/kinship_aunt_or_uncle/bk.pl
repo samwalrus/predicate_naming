@@ -1,0 +1,16 @@
+mother(amy, amelia).
+father(andy, bob).
+mother(helen, iris).
+father(gavin, leo).
+mother(clara, finn).
+father(derek, grace).
+mother(nina, oscar).
+father(paul, quinn).
+sister(amy, andy).
+brother(andy, amy).
+brother(gavin, helen).
+sister(helen, gavin).
+sister(clara, derek).
+brother(derek, clara).
+sister(amy, clara).
+brother(derek, paul).

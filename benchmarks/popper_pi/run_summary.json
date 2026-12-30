@@ -1,0 +1,694 @@
+[
+  {
+    "task_id": "artifact_flat_rule_split_commerce",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.535,
+    "score": {
+      "tp": 3,
+      "fn": 0,
+      "tn": 3,
+      "fp": 0,
+      "size": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv2(V0):- high_value(V1),item_in(V0,V1).\npriority_customer(V0):- inv1(V0),verified(V0).\ninv1(V0):- inv2(V1),ordered(V0,V1).",
+    "error": null
+  },
+  {
+    "task_id": "artifact_flat_rule_split_graph",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.225,
+    "score": {
+      "tp": 2,
+      "fn": 0,
+      "tn": 7,
+      "fp": 0,
+      "size": 6,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- edge(V1,V2),edge(V2,V0).\nvalid_three_hop(V0,V1):- edge(V0,V2),inv1(V1,V2).",
+    "error": null
+  },
+  {
+    "task_id": "artifact_overfit_kinship_sparse",
+    "domain": "kinship",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 16.194,
+    "score": {
+      "tp": 11,
+      "fn": 0,
+      "tn": 10,
+      "fp": 0,
+      "size": 8,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- mother(V1,V0).\ndescendant(V0,V1):- inv1(V2,V1),inv1(V0,V3).\ninv1(V0,V1):- father(V1,V2),father(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "builtin_imdb3_pi",
+    "domain": "relational_db",
+    "source": "popper_builtin:imdb3",
+    "solved": false,
+    "has_invention": false,
+    "timed_out": true,
+    "runtime_sec": 60.007,
+    "score": null,
+    "program_raw": null,
+    "error": "Hard timeout after 60.0s"
+  },
+  {
+    "task_id": "builtin_kinship_ancestor_pi",
+    "domain": "kinship",
+    "source": "popper_builtin:kinship-ancestor",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": false,
+    "runtime_sec": 0.314,
+    "score": {
+      "tp": 3,
+      "fn": 0,
+      "tn": 0,
+      "fp": 0,
+      "size": 6,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "ancestor(V0,V1):- father(V2,V0),father(V3,V1).\nancestor(V0,V1):- mother(V0,V2),father(V3,V1).",
+    "error": null
+  },
+  {
+    "task_id": "builtin_kinship_pi",
+    "domain": "kinship",
+    "source": "popper_builtin:kinship-pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.712,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 1,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- father(V1,V0).\ninv1(V0,V1):- mother(V1,V0).\ngrandparent(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "builtin_trains1_pi_split",
+    "domain": "trains",
+    "source": "popper_builtin:trains1",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": true,
+    "runtime_sec": 64.514,
+    "score": {
+      "tp": 320,
+      "fn": 74,
+      "tn": 606,
+      "fp": 0,
+      "size": 4,
+      "precision": 1.0,
+      "recall": 0.8122
+    },
+    "program_raw": "f(V0):- has_car(V0,V1),three_wheels(V1),roof_closed(V1).",
+    "error": null
+  },
+  {
+    "task_id": "builtin_zendo1_pi_split",
+    "domain": "zendo",
+    "source": "popper_builtin:zendo1",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": true,
+    "runtime_sec": 60.058,
+    "score": {
+      "tp": 20,
+      "fn": 0,
+      "tn": 20,
+      "fp": 0,
+      "size": 16,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "zendo(V0):- piece(V0,V2),inv1(V2),contact(V1,V2).\ninv1(V0):- upright(V0),contact(V0,V1),red(V0).\ninv1(V0):- red(V1),piece(V0,V1),rhs(V1).\ninv1(V0):- lhs(V0),contact(V0,V1),red(V0).",
+    "error": null
+  },
+  {
+    "task_id": "db_academic_lineage",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 1.671,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 7,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- postdoc_mentor(V0,V1).\ninv1(V0,V1):- phd_advisor(V0,V1).\nacademic_grandparent(V0,V1):- inv1(V0,V2),inv1(V2,V1).",
+    "error": null
+  },
+  {
+    "task_id": "db_access_control",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 2.383,
+    "score": {
+      "tp": 7,
+      "fn": 0,
+      "tn": 6,
+      "fp": 0,
+      "size": 10,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- direct_role(V1,V0).\ninv1(V0,V1):- temp_role(V1,V0).\ncan_access(V0,V1):- inv1(V2,V0),write_perm(V2,V1).\ncan_access(V0,V1):- inv1(V2,V0),read_perm(V2,V1).",
+    "error": null
+  },
+  {
+    "task_id": "db_conflict_of_interest",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 1.765,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 12,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- advisor(V1,V0).\ninv1(V0,V1):- coauthor(V1,V0).\nindirect_conflict(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "db_course_prereq_chain",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 40.587,
+    "score": {
+      "tp": 9,
+      "fn": 0,
+      "tn": 7,
+      "fp": 0,
+      "size": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "any_prereq(V0,V1):- inv1(V1,V0).\ninv1(V0,V1):- mandatory_prereq(V1,V0).\ninv1(V0,V1):- recommended_prereq(V1,V0).\nany_prereq(V0,V1):- any_prereq(V2,V1),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "db_trade_chain_ternary",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 2.122,
+    "score": {
+      "tp": 4,
+      "fn": 0,
+      "tn": 8,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1,V2):- gifted(V1,V0,V2).\ninv1(V0,V1,V2):- sold(V1,V0,V2).\ntransferred_twice(V0,V1,V2):- inv1(V3,V0,V2),inv1(V1,V3,V2).",
+    "error": null
+  },
+  {
+    "task_id": "db_vendor_supply_double_pi",
+    "domain": "relational_db",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 2.353,
+    "score": {
+      "tp": 8,
+      "fn": 0,
+      "tn": 10,
+      "fp": 0,
+      "size": 10,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- backup_vendor(V1,V0).\ninv1(V0,V1):- primary_vendor(V1,V0).\ncan_source(V0,V1):- manufactures(V2,V1),inv1(V2,V0).\ncan_source(V0,V1):- inv1(V2,V0),distributes(V2,V1).",
+    "error": null
+  },
+  {
+    "task_id": "game_queen_two_steps",
+    "domain": "games",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 2.048,
+    "score": {
+      "tp": 8,
+      "fn": 0,
+      "tn": 7,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- bishop_step(V1,V0).\ninv1(V0,V1):- rook_step(V1,V0).\ntwo_queen_steps(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "game_safe_knight_jump",
+    "domain": "games",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": false,
+    "runtime_sec": 0.38,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 11,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "safe_jump(V0,V1):- knight_jump(V0,V1),fortified(V0).\nsafe_jump(V0,V1):- knight_jump(V0,V1),fortified(V1),knight_jump(V1,V2).",
+    "error": null
+  },
+  {
+    "task_id": "graph_colored_edge",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": false,
+    "runtime_sec": 0.46,
+    "score": {
+      "tp": 4,
+      "fn": 0,
+      "tn": 13,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "valid_link(V0,V1):- edge(V0,V2),edge(V2,V1).\nvalid_link(V0,V1):- green(V2),edge(V1,V2),edge(V0,V1).",
+    "error": null
+  },
+  {
+    "task_id": "graph_four_hop_path",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.216,
+    "score": {
+      "tp": 3,
+      "fn": 0,
+      "tn": 9,
+      "fp": 0,
+      "size": 6,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- edge(V1,V2),edge(V2,V0).\nfour_hop(V0,V1):- inv1(V2,V0),inv1(V1,V2).",
+    "error": null
+  },
+  {
+    "task_id": "graph_pkg_indirect_dep",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 1.751,
+    "score": {
+      "tp": 6,
+      "fn": 0,
+      "tn": 8,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- depends(V1,V0).\ninv1(V0,V1):- requires(V1,V0).\nindirect_dep(V0,V1):- inv1(V2,V0),inv1(V1,V2).",
+    "error": null
+  },
+  {
+    "task_id": "graph_reachable_transit",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": true,
+    "runtime_sec": 45.016,
+    "score": {
+      "tp": 12,
+      "fn": 0,
+      "tn": 16,
+      "fp": 0,
+      "size": 13,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "reachable(V0,V1):- road(V0,V1).\nreachable(V0,V1):- rail(V0,V1).\nreachable(V0,V1):- rail(V2,V1),rail(V0,V2).\nreachable(V0,V1):- road(V2,V1),reachable(V0,V2).\nreachable(V0,V1):- reachable(V2,V1),road(V0,V2).",
+    "error": null
+  },
+  {
+    "task_id": "graph_two_hop_transit",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 4.183,
+    "score": {
+      "tp": 8,
+      "fn": 0,
+      "tn": 10,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- road(V0,V1).\ninv1(V0,V1):- rail(V0,V1).\ntwo_hop_route(V0,V1):- inv1(V0,V2),inv1(V2,V1).",
+    "error": null
+  },
+  {
+    "task_id": "graph_undirected_two_hop",
+    "domain": "graphs",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.532,
+    "score": {
+      "tp": 12,
+      "fn": 0,
+      "tn": 8,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- edge(V1,V0).\ninv1(V0,V1):- edge(V0,V1).\nundirected_two_hop(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "kinship_aunt_or_uncle",
+    "domain": "kinship",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": true,
+    "runtime_sec": 60.107,
+    "score": {
+      "tp": 8,
+      "fn": 0,
+      "tn": 12,
+      "fp": 0,
+      "size": 12,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "aunt_or_uncle(V0,V1):- mother(V2,V1),sister(V0,V2).\naunt_or_uncle(V0,V1):- sister(V0,V2),father(V3,V1).\naunt_or_uncle(V0,V1):- brother(V0,V2),father(V2,V1).\naunt_or_uncle(V0,V1):- brother(V0,V2),mother(V2,V1).",
+    "error": null
+  },
+  {
+    "task_id": "kinship_cousin",
+    "domain": "kinship",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": true,
+    "runtime_sec": 45.406,
+    "score": {
+      "tp": 6,
+      "fn": 0,
+      "tn": 9,
+      "fp": 0,
+      "size": 8,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "cousin(V0,V1):- sibling(V2,V3),mother(V2,V0),father(V3,V1).\ncousin(V0,V1):- mother(V3,V1),sibling(V2,V3),father(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "kinship_descendant_pi",
+    "domain": "kinship",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": false,
+    "timed_out": true,
+    "runtime_sec": 45.014,
+    "score": {
+      "tp": 13,
+      "fn": 0,
+      "tn": 16,
+      "fp": 0,
+      "size": 11,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "descendant(V0,V1):- father(V1,V0).\ndescendant(V0,V1):- mother(V3,V0),mother(V1,V2).\ndescendant(V0,V1):- father(V2,V0),mother(V1,V2).\ndescendant(V0,V1):- descendant(V0,V2),father(V1,V2).",
+    "error": null
+  },
+  {
+    "task_id": "kinship_grandparent_typed",
+    "domain": "kinship",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.856,
+    "score": {
+      "tp": 12,
+      "fn": 0,
+      "tn": 10,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- mother(V1,V0).\ninv1(V0,V1):- father(V1,V0).\ngrandparent(V0,V1):- inv1(V1,V2),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "kinship_great_grandparent",
+    "domain": "kinship",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 16.785,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 9,
+      "fp": 0,
+      "size": 8,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- mother(V1,V0).\ninv1(V0,V1):- father(V1,V0).\ngreat_grandparent(V0,V1):- inv1(V1,V3),inv1(V2,V0),inv1(V3,V2).",
+    "error": null
+  },
+  {
+    "task_id": "list_drop4_macro",
+    "domain": "lists",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.275,
+    "score": {
+      "tp": 4,
+      "fn": 0,
+      "tn": 6,
+      "fp": 0,
+      "size": 6,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- tail(V0,V2),tail(V2,V1).\ndrop4(V0,V1):- inv1(V0,V2),inv1(V2,V1).",
+    "error": null
+  },
+  {
+    "task_id": "list_first_two_alnum",
+    "domain": "lists",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 9.977,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 8,
+      "fp": 0,
+      "size": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0):- vowel(V0).\ninv1(V0):- digit(V0).\nvalid_prefix(V0):- second_elem(V0,V1),inv1(V2),first_elem(V0,V2),inv1(V1).",
+    "error": null
+  },
+  {
+    "task_id": "robot_double_diagonal",
+    "domain": "games",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 0.519,
+    "score": {
+      "tp": 5,
+      "fn": 0,
+      "tn": 8,
+      "fp": 0,
+      "size": 6,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "two_diagonals(V0,V1):- inv1(V0,V2),inv1(V2,V1).\ninv1(V0,V1):- move_up(V2,V1),move_right(V0,V2).",
+    "error": null
+  },
+  {
+    "task_id": "robot_two_horiz_steps",
+    "domain": "games",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 6.385,
+    "score": {
+      "tp": 6,
+      "fn": 0,
+      "tn": 7,
+      "fp": 0,
+      "size": 7,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0,V1):- move_left(V1,V0).\ninv1(V0,V1):- move_right(V1,V0).\ntwo_horiz(V0,V1):- inv1(V2,V1),inv1(V2,V0).",
+    "error": null
+  },
+  {
+    "task_id": "seq_double_valid_token",
+    "domain": "strings",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 2.413,
+    "score": {
+      "tp": 4,
+      "fn": 0,
+      "tn": 6,
+      "fp": 0,
+      "size": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0):- upper(V0).\ninv1(V0):- digit(V0).\nvalid_code(V0):- inv1(V1),second_char(V0,V2),inv1(V2),first_char(V0,V1).",
+    "error": null
+  },
+  {
+    "task_id": "trains_coupled_conjunctive_cars",
+    "domain": "trains",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 1.594,
+    "score": {
+      "tp": 2,
+      "fn": 0,
+      "tn": 5,
+      "fp": 0,
+      "size": 8,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0):- roof_closed(V0),short(V0).\neastbound(V0):- short(V1),coupled(V1,V2),has_car(V0,V1),inv1(V2).",
+    "error": null
+  },
+  {
+    "task_id": "trains_two_special_cars",
+    "domain": "trains",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 4.918,
+    "score": {
+      "tp": 4,
+      "fn": 0,
+      "tn": 6,
+      "fp": 0,
+      "size": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0):- roof_closed(V0).\ninv1(V0):- short(V0).\neastbound(V0):- inv1(V2),inv1(V1),coupled(V1,V2),has_car(V0,V2).",
+    "error": null
+  },
+  {
+    "task_id": "zendo_contact_colored_pair",
+    "domain": "zendo",
+    "source": "popper_custom_pi",
+    "solved": true,
+    "has_invention": true,
+    "timed_out": false,
+    "runtime_sec": 4.361,
+    "score": {
+      "tp": 4,
+      "fn": 0,
+      "tn": 4,
+      "fp": 0,
+      "size": 9,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "program_raw": "inv1(V0):- yellow(V0).\ninv1(V0):- red(V0).\nzendo(V0):- inv1(V2),inv1(V1),piece(V0,V1),contact(V2,V1).",
+    "error": null
+  }
+]
