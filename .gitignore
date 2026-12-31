@@ -13,6 +13,7 @@ build/
 .env
 *.log
 results/raw_runs/
+results/llm_cache/
 third_party/Popper/
 third_party/metagol.pl
 benchmarks/popper_pi/tasks/builtin_imdb3_pi/
