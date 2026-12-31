@@ -117,10 +117,16 @@ Full tables, ablations, error taxonomy, and side-by-side examples are in [docs/p
   - **Key → Deterministic Logical English Gloss (`logical_english.py`):** Treating the concise neuro-symbolic name as a *key* paired with a zero-LLM, zero-ontology Logical English gloss compiled from the shared Prolog AST breaks through the Kemp–Regier trade-off—achieving **`1.000` F1 / `100.0%` exact match (25/25) and `0.0%` direction errors (0/17)** on real Popper-PI Benchmark B while keeping **100% (2/2) honest BFO artifact abstention**, and upgrading smoothly to fluent domain prose when backed by a micro-ontology (such as RO/GO in [`gocam-sd`](https://github.com/samwalrus/gocam-sd)).
   - **RQ4 (Artifact Hallucination):** Every pure-LLM mode at 7B and 14B hallucinated names on Popper's Zendo1 type-clash and sparse kinship artifacts (`is_red_contact_piece`, `is_valid_piece`, `parent_child`), whereas `neuro_symbolic_guarded` achieved **100% (2/2) honest abstention** with **0 false positives**.
 
-### Upcoming Phase
+### Phase 4 — Human Behavioral Study (`study/`, Ready to Deploy)
+Full deployment, Google Sheets setup, sample-size power guide, and recruitment blurbs are in [study/README.md](study/README.md).
 
-- **Phase 4 — Human Behavioral Study (`study/`):**
-  - Self-contained static web quiz targeting both **CS students** (novices) and **Prolog community forums** (experts), comparing `raw_ilp`, `predicate_only`, `neuro_symbolic_guarded`, and `symbolic_relational` on query-prediction accuracy/time, **subtle argument-swap and join-variable bug spotting**, and artifact triage.
+- **Self-contained static web quiz (`study/index.html`, `app.js`, `style.css`, `study_data.{json,js}`):** Zero-backend, works offline (`file://`) or hosted on GitHub Pages, with balanced **4×4 Latin-square counterbalancing** (`?group=1..4` for balanced classroom rollout), reaction-time & confidence logging, clickable **Logical English gloss** inspection telemetry, JSON/CSV export, optional 1-click Google Sheets submission, and an instant personal answer-key debrief.
+- **SWI-Prolog-verified real Popper-PI tasks (`scripts/build_phase4_study.py`):**
+  1. **Query Prediction (4 trials):** Real reversed Popper-PI programs (`db_access_control`, `db_vendor_supply_double_pi`, `db_trade_chain_ternary`, `artifact_flat_rule_split_graph`) across `raw_ilp`, `predicate_only`, `neuro_symbolic`, and `neuro_symbolic_le`.
+  2. **Subtle Bug Spotting (4 trials):** Surgical argument-swap / broken-join bugs (3 buggy + 1 clean control) where misleading `predicate_only` names mask bugs that relational `arg1_arg2` names and LE glosses immediately expose.
+  3. **Ontological Artifact Triage (3 trials):** Counterbalanced comparison of unguarded LLM names vs. BFO-guarded names + LE warnings on Popper's real Zendo1 type-clash and sparse kinship hybrid plus a coherent control.
+  4. **Blind 4-Way Style Preference (2 trials):** Shuffled side-by-side ranking of `raw_ilp`, `predicate_only`, zero-LLM `symbolic_relational`, and `neuro_symbolic_le`.
+- **Statistical Response Analyzer (`scripts/analyze_phase4_study.py`):** Zero-dependency analyzer computing Latin-square balance, per-condition accuracy, median reaction times, gloss open rates, artifact rejection rates, novice-vs-expert breakdowns, and exact two-sided paired McNemar & Sign tests.
 
 ---
 
@@ -163,9 +169,11 @@ predicate_naming/
 │   ├── run_phase2_eval.py          # Runs Phase 2 baselines & SWI-Prolog equivalence checks
 │   ├── run_phase3_eval.py          # Runs Phase 3 Gemini/Ollama suites & Tier 2 round-trip
 │   ├── eval_key_plus_le.py         # Runs Benchmark B Tier 2 for Short Key + LE Gloss
-│   └── analyze_phase3_results.py   # Reproduces all Phase 3 diagnostic & qualitative tables
-├── study/                          # Phase 4 web questionnaire (upcoming)
-├── tests/                          # Unit & benchmark integrity tests (Phases 1-3)
+│   ├── analyze_phase3_results.py   # Reproduces all Phase 3 diagnostic & qualitative tables
+│   ├── build_phase4_study.py       # Generates & SWI-Prolog-verifies Phase 4 study bundle
+│   └── analyze_phase4_study.py     # Statistical analyzer for Phase 4 human responses
+├── study/                          # Phase 4 static web study (index.html, app.js, README.md)
+├── tests/                          # Unit & benchmark integrity tests (Phases 1-4)
 └── third_party/                    # Local Popper / Metagol checkouts (gitignored)
 ```
 
