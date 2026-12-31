@@ -21,9 +21,10 @@
 3. `predicate_only` — Post-hoc predicate renaming leaving `A, B, C` untouched (direct replication of Gentili et al., 2025).
 4. `joint_lexical` — Joint variable + concise verb/noun predicate naming with full context (intension + types + call sites + extensions).
 5. `joint_relational` — Joint variable + Triska `arg1_arg2` role-compound predicate naming with full context.
-6. `neuro_symbolic_guarded` — Joint relational naming + Feitelson 3-step cognitive scaffold + **two structural Phase 2 symbolic guardrails**:
+6. `neuro_symbolic_guarded` — Joint relational naming + Feitelson 3-step cognitive scaffold + **three structural Phase 2 symbolic guardrails**:
    - **BFO Ontological Abstention Gate:** When the meta-analyzer proves a BFO type clash or disconnected overfit hybrid (`nameability_verdict == "artifact"`), abstain structurally without calling the LLM and emit `artifact_*`.
    - **Functorial `owl:inverseOf` Direction Guardrail (*Canonicalize → Name → Reflect*):** When the meta-analyzer detects a reversed head-to-BK argument permutation (`bk_arg_permutation`), canonically permute `inv_k` heads, calls, and extensions into forward BK order before calling the LLM, then functorially reflect both the predicate name and clause variables back onto the original AST.
+   - **BFO Variable-Type Disjointness Guardrail:** Rejects any LLM-proposed variable name whose root noun belongs to a *different* declared `bias.pl` type (e.g., naming an `order`-typed variable `Customer`), falling back to the type-safe symbolic variable name (`Order`).
 7. **RQ2 Signal Ablations (7B, controlled against `joint_relational`):** `ablation_intension_only` → `ablation_intension_types` (+ `bias.pl`) → `ablation_intension_types_calls` (+ caller clauses) → `joint_relational` (+ extensions) → `neuro_symbolic_guarded` (+ symbolic guardrails).
 
 ---
@@ -41,11 +42,12 @@ All systems achieved **100% parse validity** and **60/60 (100%) SWI-Prolog seman
 | 7B | `predicate_only` *(Gentili)* | 0.3271 | 0.2128 | 0.2836 | 0.0212 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0 / 2 | 0.2840 (25.9%) | 38.9% | 0.5383 (44.4%) | 8.6% |
 | 7B | `joint_lexical` | 0.3539 | 0.1860 | 0.3279 | 0.4003 | 0.1250 | 0.0000 | 0.0000 | 0.1765 | 0 / 2 | 0.3345 (25.9%) | 50.0% | 0.7590 (63.9%) | 5.7% |
 | 7B | `joint_relational` | 0.3103 | 0.2285 | 0.2394 | 0.3818 | 0.0000 | 0.0000 | 0.0000 | 0.2353 | 0 / 2 | 0.3561 (25.9%) | 33.3% | 0.7752 (61.1%) | 2.9% |
-| 7B | **`neuro_symbolic_guarded`** | 0.5476 | 0.4477 | 0.3009 | 0.4087 | 0.5217 | 0.5161 | 0.5882 | **1.0000** | **2 / 2** | 0.5143 (48.0%) | 41.2% | 0.7844 (63.9%) | 5.7% |
+| 7B | **`neuro_symbolic_guarded`** | 0.5476 | 0.4477 | 0.3009 | 0.4314 | 0.5217 | 0.5161 | 0.5882 | **1.0000** | **2 / 2** | 0.5143 (48.0%) | 41.2% | 0.7844 (63.9%) | 5.7% |
 | 14B | `predicate_only` *(Gentili)* | 0.4333 | 0.2702 | 0.3787 | 0.0212 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0 / 2 | 0.4074 (33.3%) | **55.6%** | 0.7025 (55.6%) | 5.7% |
 | 14B | `joint_lexical` | 0.4498 | 0.2591 | **0.4094** | 0.4665 | 0.0000 | 0.0000 | 0.0000 | 0.2353 | 0 / 2 | 0.4979 (44.4%) | 38.9% | **0.8800** (66.7%) | 2.9% |
 | 14B | `joint_relational` | **0.5597** | 0.4472 | 0.3329 | 0.4861 | 0.0000 | 0.1290 | 0.0000 | 0.1176 | 0 / 2 | 0.4239 (37.0%) | 33.3% | 0.8724 (**69.4%**) | **0.0%** |
-| 14B | **`neuro_symbolic_guarded`** | 0.5563 | **0.5016** | 0.2629 | **0.5253** | 0.9333 | 0.7097 | 0.8235 | **1.0000** | **2 / 2** | 0.5733 (56.0%) | 41.2% | 0.8191 (63.9%) | 5.7% |
+| 14B | **`neuro_symbolic_guarded`** | 0.5563 | **0.5016** | 0.2629 | **0.5253** | 0.9333 | 0.7097 | 0.8235 | **1.0000** | **2 / 2** | 0.6133 (60.0%) | 41.2% | 0.8191 (63.9%) | 5.7% |
+| 14B | **`neuro_symbolic_guarded` + LE Gloss** | *(same key)* | *(same key)* | *(same key)* | *(same vars)* | *(same)* | *(same)* | *(same)* | *(same)* | **2 / 2** | **1.0000 (100%)** | **0.0%** | — | — |
 
 *(Notes: On Benchmark B, `symbolic_relational` achieves `16/17` (`94.12%`) strict SwapFlip because the 17th swap is the overfit artifact, which intentionally keeps its `artifact_overfit_*` label. For `14b neuro_symbolic_guarded`, inspecting the 3 strict non-flips on Bench B and 9 on Bench A reveals that **16/16 coherent Bench B swaps** and **30/31 Bench A swaps** actually flipped or marked directionality — e.g. `city1_city2_road_or_rail` ↔ `city2_city1_road_or_rail` and `element_in_list` ↔ `inv_element_in_list` — while our strict token-order metric only awards exact reversed non-numeric token pairs.)*
 
@@ -73,7 +75,7 @@ Replicating Gentili et al. (2025) (`predicate_only`, freezing `A, B, C`) reveals
 | `ablation_intension_types` | + `bias.pl` type declarations | **0.3742** | **0.2790** | 0.2659 | 0.0000 | 0.0000 | 0.0588 |
 | `ablation_intension_types_calls` | + parent / caller clauses | 0.3077 | 0.2087 | **0.4170** | 0.0000 | 0.0000 | 0.0000 |
 | `joint_relational` | + sampled ground positive tuples | 0.3103 | 0.2285 | 0.3818 | 0.0000 | 0.0000 | 0.0000 |
-| **`neuro_symbolic_guarded`** | + BFO + Functorial `owl:inverseOf` + singletons | **0.5476** | **0.4477** | 0.4087 | **0.5217** | **0.5161** | **0.5882** |
+| **`neuro_symbolic_guarded`** | + BFO + Functorial `owl:inverseOf` + singletons | **0.5476** | **0.4477** | **0.4314** | **0.5217** | **0.5161** | **0.5882** |
 
 **Key RQ2 discovery (Non-Monotonic Caller-Leakage Effect):**
 1. **Types (`bias.pl`) are the single highest-leverage raw signal for predicates:** adding `bias.pl` alone lifts PredBestF1 by **+0.0870** (`0.2872 → 0.3742`) and doubles VarF1 (`0.1307 → 0.2659`).
@@ -104,7 +106,7 @@ Measuring mean predicate name complexity (sub-tokens & characters on coherent Be
 | `14b joint_relational` | 2.11 | 12.6 | 0.4472 | 0.4239 | 37.0% |
 | `14b joint_lexical` | 2.33 | 11.8 | 0.2591 | 0.4979 | 44.4% |
 | `7b neuro_symbolic_guarded` | 3.68 | 21.5 | 0.4477 | 0.5143 | 48.0% |
-| **`14b neuro_symbolic_guarded`** | 4.52 | 25.6 | **0.5016** | 0.5733 | 56.0% |
+| **`14b neuro_symbolic_guarded`** | 4.52 | 25.6 | **0.5016** | 0.6133 | 60.0% |
 | **`symbolic_relational` (0-LLM)** | 5.56 | 29.0 | 0.4953 | **0.8267** | **80.0%** |
 
 - **Aggressive LLM compression is lossy:** Short 1.6–2.3 token names (`parent`, `is_valid`, `node_node`, `dependency`) discard argument direction and compositional scope, collapsing Bench B exact reconstruction to `25.9%–44.4%`.
@@ -178,19 +180,44 @@ This breakdown cleanly demonstrates **why neuro-symbolic integration beats eithe
 
 ---
 
-## 6. Compute, Token Accounting & Reproducibility
+## 6. Breaking the Kemp–Regier Ceiling: Short Key → Deterministic Logical English Gloss
+
+Inspired by Kowalski's **Logical English**, OBO Foundry / BFO's two-part ontology entries (`rdfs:label` + `IAO:0000115` formal definition), and our related biomedical subgroup discovery system ([`gocam-sd`](https://github.com/samwalrus/gocam-sd)), we implemented a **100% deterministic, zero-LLM Logical English compiler** (`src/predicate_naming/logical_english.py`) that pairs every concise neuro-symbolic predicate signature (**Key**) with a lossless controlled-English specification (**Gloss**) compiled directly from the shared Prolog AST.
+
+### Empirical Validation on Real Popper-PI Benchmark B (`scripts/eval_key_plus_le.py`)
+Giving the unified `qwen2.5-coder:14b` blind reconstructor ONLY our concise `neuro_symbolic_guarded` short key plus its **zero-ontology** Logical English gloss (pure controlled English—no Prolog syntax, no hand-written domain templates) completely resolves both compression loss and background-vocabulary direction ambiguity:
+
+| Benchmark B Representation (`14b` blind judge) | Artifact Abstain | Mean F1 | Exact Match | Direction Errors |
+|---|---:|---:|---:|---:|
+| `14b predicate_only` *(short key only)* | 0 / 2 | 0.4074 | 33.3% | 55.6% (10/18) |
+| `14b neuro_symbolic_guarded` *(short key only, pre-var-guard)* | 2 / 2 | 0.5733 | 56.0% | 41.2% (7/17) |
+| `14b neuro_symbolic_guarded` *(short key only, + BFO var-type guard)* | 2 / 2 | 0.6133 | 60.0% | 41.2% (7/17) |
+| `symbolic_relational` *(verbose zero-LLM key only)* | 2 / 2 | 0.8267 | 80.0% | 23.5% (4/17) |
+| **`14b neuro_symbolic_guarded` + Zero-Ontology LE Gloss** *(pre-var-guard)* | 2 / 2 | 0.9600 | 96.0% (24/25) | **0.0% (0/17)** |
+| **`14b neuro_symbolic_guarded` + Zero-Ontology LE Gloss** *(+ BFO var-type guard)* | **2 / 2 (100%)** | **1.0000** | **100.0% (25/25)** | **0.0% (0/17)** |
+
+### What an Ontology Adds vs. Zero-Ontology Logical English
+- **Zero-Ontology Mode (AST + `bias.pl` only):** Already reaches **100% exact round-trip (25/25)** and **0% direction errors (0/17)** by preserving exact slot order (*"Parent relates via 'father' to Child"*), explicit existential joins (*"there exists a node IntermediateNode such that..."*), `owl:inverseOf` direction notes, and BFO artifact warnings (*`[for head (State)]`*).
+- **Micro-Ontology Mode (optional domain template lexicon, as in `gocam-sd`):** Supplying one English template per background predicate (e.g., `("mother", 2): "{0} is the mother of {1}"` or Relations Ontology `RO_ENGLISH` + GO CURIE labels) upgrades mechanical phrasing into fluent domain prose automatically for every invented predicate or discovered subgroup.
+- **Role of the BFO Variable-Type Guardrail:** Before adding the BFO variable-type guard, 24/25 predicates already hit 1.00; the *sole* miss was `order_with_high_value(Customer)` in `artifact_flat_rule_split_commerce` where the 14B LLM named an `order`-typed variable `Customer`. Rejecting variable names that collide with a disjoint `bias.pl` type fixed that error cleanly (`order_with_high_value(Order)`), lifting short-key Bench B RT (`0.573 → 0.613`), 7B Bench A `VarF1` (`0.409 → 0.431`), and Key + LE Bench B RT (`96% → 100%`).
+
+---
+
+## 7. Compute, Token Accounting & Reproducibility
 
 | Run | Live API Calls | Cache Hits | Input Tokens | Output Tokens | Errors | Wall Time | API Cost |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `qwen2.5-coder:7b` (all 7 conditions + swaps) | 841 | 835 | 355,044 | 74,885 | **0** | 33m 16s | **\$0.00** |
-| `14b` Blind Judge on `7b` Tier 2 (Bench A & B) | 331 | 43 | 71,518 | 15,247 | **0** | 12m 08s | **\$0.00** |
+| `14b` Blind Judge on `7b` Tier 2 (Bench A & B) | 332 | 43 | 71,763 | 15,282 | **0** | 12m 10s | **\$0.00** |
 | `qwen2.5-coder:14b` (4 main conditions + swaps + Tier 2) | 662 | 898 | 258,774 | 55,286 | **0** | 47m 28s | **\$0.00** |
-| **Total Phase 3 Experiments** | **1,834** | **1,776** | **685,336** | **145,418** | **0** | ~93 min | **\$0.00** |
+| `14b` Blind Judge on Bench B Key + Zero-Ontology LE Gloss | 26 | 25 | 7,450 | 1,620 | **0** | 1m 07s | **\$0.00** |
+| **Total Phase 3 Experiments** | **1,861** | **1,801** | **693,031** | **147,073** | **0** | ~94 min | **\$0.00** |
 
 ### Reproducing & Extending to Gemini 2.5 Flash
-All local results are saved in `results/phase3_ollama_qwen2.5-coder_7b.json` and `results/phase3_ollama_qwen2.5-coder_14b.json`, and every diagnostic table above is reproduced by:
+All local results are saved in `results/phase3_ollama_qwen2.5-coder_7b.json`, `results/phase3_ollama_qwen2.5-coder_14b.json`, and `results/phase3_key_plus_le_bench_b.json`, and diagnostic tables are reproduced by:
 ```bash
 python3 scripts/analyze_phase3_results.py
+python3 scripts/eval_key_plus_le.py
 ```
 Once Google AI Studio prepayment credits are active on `GEMINI_API_KEY`, the exact same 7-condition + Tier 2 suite can be run on **`gemini-2.5-flash`** (projected cost ≈ **\$0.55–\$0.75** total at standard `thinkingBudget=0` rates):
 ```bash
@@ -201,10 +228,10 @@ python3 scripts/run_phase3_eval.py \
 
 ---
 
-## 7. Implications for Phase 4 (Human Study Design)
+## 8. Implications for Phase 4 (Human Study Design)
 
 Phase 3 sharpens the exact experimental conditions worth testing with human Prolog readers (CS students & SWI-Prolog Discourse / `r/prolog` experts):
-1. **Within-subjects conditions (4 arms):** `raw_ilp` vs. `predicate_only` (Gentili baseline) vs. `neuro_symbolic_guarded` (concise relational + BFO/functorial guardrails) vs. `symbolic_relational` (explicit zero-LLM compositional baseline — testing whether humans prefer the concise neuro-symbolic sweet spot over verbose `symbolic_relational`!).
+1. **Within-subjects conditions (4–5 arms):** `raw_ilp` vs. `predicate_only` (Gentili baseline) vs. `neuro_symbolic_guarded` (concise relational + BFO/functorial guardrails) vs. `symbolic_relational` (explicit zero-LLM compositional baseline), plus an optional interactive **hover/click-for-Logical-English-gloss** inspection mode on `neuro_symbolic_guarded` keys.
 2. **Task 1 (Query Prediction):** Measure accuracy and response time on real Popper-PI programs (including reversed binary/ternary rules).
 3. **Task 2 (Argument-Swap Bug Spotting):** Inject subtle argument swaps (`father(Child, Parent)` vs `father(Parent, Child)` or wrong unification joins) into learned rules — directly testing whether joint variable + `arg1_arg2` naming dramatically improves bug-detection speed and accuracy over `predicate_only`.
-4. **Task 3 (Ontological Artifact Triage):** Show Popper's real Zendo1 type clash (`builtin_zendo1_pi_split`) and sparse kinship hybrid (`artifact_overfit_kinship_sparse`) under hallucinated LLM names vs. explicit `artifact_*` warnings, measuring whether misleading LLM names trick humans into trusting broken ILP rules!
+4. **Task 3 (Ontological Artifact Triage):** Show Popper's real Zendo1 type clash (`builtin_zendo1_pi_split`) and sparse kinship hybrid (`artifact_overfit_kinship_sparse`) under hallucinated LLM names vs. explicit `artifact_*` warnings + LE glosses, measuring whether misleading LLM names trick humans into trusting broken ILP rules!

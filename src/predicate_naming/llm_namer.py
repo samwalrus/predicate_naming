@@ -161,6 +161,29 @@ def sanitize_pred_name(raw: str, fallback: str, reserved: set[str]) -> str:
     return cand
 
 
+def _violates_bfo_var_type(
+    cand_name: str,
+    inferred_type: str,
+    declared_types: set[str],
+) -> bool:
+    """Return True if a proposed variable name invokes a disjoint `bias.pl` type.
+
+    Example: naming an `order`-typed variable `Customer` or `VerifiedCustomer` when both
+    `customer` and `order` are declared in `bias.pl` violates BFO type disjointness.
+    """
+    my_t = inferred_type.strip().lower()
+    other_types = declared_types - {my_t}
+    if not my_t or not other_types:
+        return False
+    base = _to_snake(re.sub(r"\d+$", "", cand_name.strip()))
+    if not base:
+        return False
+    toks = [t for t in base.split("_") if t]
+    if base == my_t or my_t in toks:
+        return False
+    return base in other_types or (bool(toks) and toks[-1] in other_types)
+
+
 def sanitize_clause_var_map(
     clause: Clause,
     proposed: dict[str, Any],
@@ -675,7 +698,8 @@ def make_llm_namer(
     ) -> NamerPrediction:
         program = parse_program(program_abc)
         bias = parse_bias(bias_pl)
-        profiles, _ = analyze_invented_predicates(program_abc, bias_pl, extensions)
+        profiles, per_clause_vars = analyze_invented_predicates(program_abc, bias_pl, extensions)
+        declared_types = {t.strip().lower() for ts in bias.types.values() for t in ts if t.strip()}
 
         # Always compute symbolic baseline as safe fallback (and guardrail scaffold when enabled)
         sym_res = name_program_symbolically(program_abc, bias_pl, extensions, style="relational")
@@ -760,6 +784,7 @@ def make_llm_namer(
         raw_cvars = parsed.get("clause_vars") if isinstance(parsed.get("clause_vars"), dict) else {}
         final_var_maps: list[dict[str, str]] = []
         canon_var_maps: list[dict[str, str]] = []
+        bfo_var_type_fixes: list[dict[str, Any]] = []
         for idx, clause in enumerate(program.clauses):
             if not cfg.rename_variables:
                 # Preserve exact anonymized variables A, B, C...
@@ -771,11 +796,37 @@ def make_llm_namer(
                 if not isinstance(prop_canon, dict):
                     prop_canon = {}
                 o2c = orig_to_canon_vars[idx]
-                prop_orig = {
-                    orig_v: prop_canon.get(o2c.get(orig_v, orig_v))
-                    for orig_v in dict.fromkeys(clause.all_var_occurrences())
-                    if o2c.get(orig_v, orig_v) in prop_canon
-                }
+                prop_orig: dict[str, Any] = {}
+                clause_vinfo = per_clause_vars[idx] if idx < len(per_clause_vars) else {}
+                for orig_v in dict.fromkeys(clause.all_var_occurrences()):
+                    cv = o2c.get(orig_v, orig_v)
+                    if cv not in prop_canon:
+                        continue
+                    cand = prop_canon[cv]
+                    # BFO variable-type disjointness guardrail: reject LLM variable names
+                    # that invoke a different declared `bias.pl` type (e.g. `Customer` for `order`).
+                    if (
+                        cfg.use_symbolic_guardrails
+                        and isinstance(cand, str)
+                        and cand.strip()
+                        and cand.strip() != "_"
+                        and orig_v in clause_vinfo
+                        and len(clause_vinfo[orig_v].inferred_types) == 1
+                        and _violates_bfo_var_type(
+                            cand, clause_vinfo[orig_v].inferred_types[0], declared_types
+                        )
+                    ):
+                        bfo_var_type_fixes.append(
+                            {
+                                "clause_idx": idx,
+                                "var": orig_v,
+                                "inferred_type": clause_vinfo[orig_v].inferred_types[0],
+                                "rejected_name": cand,
+                                "fallback_name": sym_res.clause_var_maps[idx].get(orig_v, orig_v),
+                            }
+                        )
+                        continue
+                    prop_orig[orig_v] = cand
                 # For neuro_symbolic_guarded, fall back to symbolic var scaffold; for pure LLM, keep A,B,C on missing vars
                 fb_map = (
                     sym_res.clause_var_maps[idx]
@@ -855,6 +906,7 @@ def make_llm_namer(
                 "error": resp.error,
                 "artifact_syms": sorted(artifact_syms),
                 "reflected_syms": sorted(reversed_bk_perms.keys()),
+                "bfo_var_type_fixes": bfo_var_type_fixes,
                 "feitelson_3step": feitelson if feitelson else None,
             },
         )

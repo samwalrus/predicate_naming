@@ -16,11 +16,11 @@
   },
   "blind_client_stats": {
     "calls": 374,
-    "cache_hits": 43,
-    "api_calls": 331,
+    "cache_hits": 373,
+    "api_calls": 1,
     "errors": 0,
-    "input_tokens": 71518,
-    "output_tokens": 15247,
+    "input_tokens": 245,
+    "output_tokens": 35,
     "thinking_tokens": 0
   },
   "benchmark_a": {
@@ -7664,9 +7664,9 @@
       },
       "variables": {
         "total_slots": 440,
-        "mean_subtoken_f1": 0.4087,
-        "non_singleton_mean_f1": 0.409,
-        "exact_match_rate": 0.3341,
+        "mean_subtoken_f1": 0.4314,
+        "non_singleton_mean_f1": 0.4326,
+        "exact_match_rate": 0.3682,
         "singleton_precision": 0.75,
         "singleton_recall": 0.4,
         "singleton_f1": 0.5217,
@@ -17658,7 +17658,7 @@
             "customer"
           ],
           "canonical_yall_adapter": null,
-          "program_renamed": "order_high_value(Customer) :- high_value(Order), item_in(Customer, Order).\npriority_customer(Customer) :- customer_order_high_value(Customer), verified(Customer).\ncustomer_order_high_value(Customer) :- order_high_value(Order), ordered(Customer, Order)."
+          "program_renamed": "order_high_value(Order) :- high_value(Item), item_in(Order, Item).\npriority_customer(Customer) :- customer_order_high_value(Customer), verified(Customer).\ncustomer_order_high_value(Customer) :- order_high_value(Order), ordered(Customer, Order)."
         },
         {
           "item_id": "popper_pi/artifact_flat_rule_split_commerce",
@@ -17674,7 +17674,7 @@
             "order"
           ],
           "canonical_yall_adapter": null,
-          "program_renamed": "order_high_value(Customer) :- high_value(Order), item_in(Customer, Order).\npriority_customer(Customer) :- customer_order_high_value(Customer), verified(Customer).\ncustomer_order_high_value(Customer) :- order_high_value(Order), ordered(Customer, Order)."
+          "program_renamed": "order_high_value(Order) :- high_value(Item), item_in(Order, Item).\npriority_customer(Customer) :- customer_order_high_value(Customer), verified(Customer).\ncustomer_order_high_value(Customer) :- order_high_value(Order), ordered(Customer, Order)."
         },
         {
           "item_id": "popper_pi/artifact_flat_rule_split_graph",
@@ -18094,7 +18094,7 @@
             "piece"
           ],
           "canonical_yall_adapter": null,
-          "program_renamed": "piece_color(Piece) :- yellow(Piece).\npiece_color(Piece) :- red(Piece).\nzendo(Piece1) :- piece_color(Piece2), piece_color(Piece3), piece(Piece1, Piece3), contact(Piece2, Piece3)."
+          "program_renamed": "piece_color(Piece) :- yellow(Piece).\npiece_color(Piece) :- red(Piece).\nzendo(State) :- piece_color(Piece1), piece_color(Piece2), piece(State, Piece2), contact(Piece1, Piece2)."
         }
       ],
       "swap_details": [
@@ -24338,7 +24338,7 @@
         "evaluated": 25,
         "flagged_as_artifact": 2,
         "true_artifact_abstentions": 2,
-        "syntax_valid_rate": 1.0,
+        "syntax_valid_rate": 0.96,
         "mean_precision": 0.52,
         "mean_recall": 0.51,
         "mean_f1": 0.5143,
@@ -24378,14 +24378,14 @@
           "item_id": "popper_pi/artifact_flat_rule_split_commerce",
           "symbol": "inv2/1",
           "predicted_name": "order_high_value",
-          "signature": "order_high_value(Customer)",
+          "signature": "order_high_value(Order)",
           "flagged_as_artifact": false,
           "gold_is_artifact": false,
-          "reconstructed_code": "order_high_value(Customer) :- verified(Customer), ordered(Customer, Order), item_in(Order, Item), high_value(Item).",
+          "reconstructed_code": "order_high_value(Order) :- ordered(_, Order), \\+ (item_in(Order, Item), low_value(Item)).",
           "roundtrip": {
             "pred_name": "order_high_value",
             "arity": 1,
-            "syntax_valid": true,
+            "syntax_valid": false,
             "tp": 0,
             "fn": 4,
             "tn": 0,
@@ -24396,7 +24396,7 @@
             "exact_match": false,
             "swapped_f1": null,
             "direction_error_detected": false,
-            "error": null
+            "error": "Syntax error: Expected ')', got ',' at offset 70"
           },
           "llm_error": null
         },

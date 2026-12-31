@@ -7,20 +7,20 @@
   "limit_b": null,
   "client_stats": {
     "calls": 1186,
-    "cache_hits": 699,
-    "api_calls": 487,
+    "cache_hits": 1186,
+    "api_calls": 0,
     "errors": 0,
-    "input_tokens": 220809,
-    "output_tokens": 47189,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "thinking_tokens": 0
   },
   "blind_client_stats": {
     "calls": 374,
-    "cache_hits": 199,
-    "api_calls": 175,
+    "cache_hits": 374,
+    "api_calls": 0,
     "errors": 0,
-    "input_tokens": 37965,
-    "output_tokens": 8097,
+    "input_tokens": 0,
+    "output_tokens": 0,
     "thinking_tokens": 0
   },
   "benchmark_a": {
@@ -7680,7 +7680,7 @@
         "total_swaps": 31,
         "name_sensitivity_rate": 1.0,
         "directional_flip_rate": 0.7097,
-        "head_var_swap_rate": 0.9677
+        "head_var_swap_rate": 1.0
       },
       "predicate_details": [
         {
@@ -9149,11 +9149,11 @@
           ],
           "swap_head_vars": [
             "Director",
-            "Movie"
+            "Actor1"
           ],
           "name_changed": true,
           "directional_flip": false,
-          "head_vars_swapped": false
+          "head_vars_swapped": true
         },
         {
           "item_id": "anonymized_gold/kg_02_vuln_exposure",
@@ -13083,7 +13083,7 @@
             "customer"
           ],
           "canonical_yall_adapter": null,
-          "program_renamed": "order_with_high_value(Customer) :- high_value(Item), item_in(Customer, Item).\npriority_customer(Customer) :- customer_with_order_with_high_value(Customer), verified(Customer).\ncustomer_with_order_with_high_value(Customer) :- order_with_high_value(Order), ordered(Customer, Order)."
+          "program_renamed": "order_with_high_value(Order) :- high_value(Item), item_in(Order, Item).\npriority_customer(Customer) :- customer_with_order_with_high_value(Customer), verified(Customer).\ncustomer_with_order_with_high_value(Customer) :- order_with_high_value(Order), ordered(Customer, Order)."
         },
         {
           "item_id": "popper_pi/artifact_flat_rule_split_commerce",
@@ -13099,7 +13099,7 @@
             "order"
           ],
           "canonical_yall_adapter": null,
-          "program_renamed": "order_with_high_value(Customer) :- high_value(Item), item_in(Customer, Item).\npriority_customer(Customer) :- customer_with_order_with_high_value(Customer), verified(Customer).\ncustomer_with_order_with_high_value(Customer) :- order_with_high_value(Order), ordered(Customer, Order)."
+          "program_renamed": "order_with_high_value(Order) :- high_value(Item), item_in(Order, Item).\npriority_customer(Customer) :- customer_with_order_with_high_value(Customer), verified(Customer).\ncustomer_with_order_with_high_value(Customer) :- order_with_high_value(Order), ordered(Customer, Order)."
         },
         {
           "item_id": "popper_pi/artifact_flat_rule_split_graph",
@@ -17427,10 +17427,10 @@
         "flagged_as_artifact": 2,
         "true_artifact_abstentions": 2,
         "syntax_valid_rate": 1.0,
-        "mean_precision": 0.6,
-        "mean_recall": 0.568,
-        "mean_f1": 0.5733,
-        "exact_match_rate": 0.56,
+        "mean_precision": 0.64,
+        "mean_recall": 0.608,
+        "mean_f1": 0.6133,
+        "exact_match_rate": 0.6,
         "binary_evaluated": 17,
         "direction_error_count": 7,
         "direction_error_rate": 0.4118
@@ -17466,22 +17466,22 @@
           "item_id": "popper_pi/artifact_flat_rule_split_commerce",
           "symbol": "inv2/1",
           "predicted_name": "order_with_high_value",
-          "signature": "order_with_high_value(Customer)",
+          "signature": "order_with_high_value(Order)",
           "flagged_as_artifact": false,
           "gold_is_artifact": false,
-          "reconstructed_code": "order_with_high_value(Customer) :- verified(Customer), ordered(Customer, Order), item_in(Order, Item), high_value(Item).",
+          "reconstructed_code": "order_with_high_value(Order) :- ordered(_, Order), item_in(Order, Item), high_value(Item).",
           "roundtrip": {
             "pred_name": "order_with_high_value",
             "arity": 1,
             "syntax_valid": true,
-            "tp": 0,
-            "fn": 4,
+            "tp": 4,
+            "fn": 0,
             "tn": 0,
             "fp": 0,
-            "precision": 0.0,
-            "recall": 0.0,
-            "f1": 0.0,
-            "exact_match": false,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_match": true,
             "swapped_f1": null,
             "direction_error_detected": false,
             "error": null

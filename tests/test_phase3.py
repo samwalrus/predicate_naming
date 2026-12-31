@@ -154,6 +154,41 @@ def test_functorial_reflection_ternary_and_non_compound():
     assert "buyer_seller_item(Buyer, Seller, Item) :- sold(Seller, Buyer, Item)." in out.program_renamed
 
 
+def test_bfo_variable_type_disjointness_guardrail():
+    prog = """
+    inv2(A) :- item_in(A, B), high_value(B).
+    priority_customer(A) :- ordered(A, B), inv2(B).
+    """
+    bias = """
+    head_pred(priority_customer,1).
+    body_pred(ordered,2).
+    body_pred(item_in,2).
+    body_pred(high_value,1).
+    type(priority_customer,(customer,)).
+    type(ordered,(customer,order)).
+    type(item_in,(order,item)).
+    type(high_value,(item,)).
+    """
+    # Malicious/confused LLM misnames `order` variable A in inv2 as `Customer`
+    mock = MockLLMClient(
+        lambda _s, _u: {
+            "predicates": {"inv2": "order_with_high_value"},
+            "clause_vars": {
+                "0": {"A": "Customer", "B": "ValuableItem"},
+                "1": {"A": "Customer", "B": "PriorityOrder"},
+            },
+        }
+    )
+    out = make_llm_namer(mock, "neuro_symbolic_guarded")(prog, bias, {})
+    # Guardrail blocks `Customer` for `order` slot A and falls back to `Order`
+    assert out.clause_var_maps[0]["A"] == "Order"
+    # Non-clashing semantic refinements are preserved!
+    assert out.clause_var_maps[0]["B"] == "ValuableItem"
+    assert out.clause_var_maps[1]["B"] == "PriorityOrder"
+    assert len(out.meta["bfo_var_type_fixes"]) == 1
+    assert out.meta["bfo_var_type_fixes"][0]["rejected_name"] == "Customer"
+
+
 def test_neuro_symbolic_guarded_abstains_on_zendo_artifact():
     items = load_benchmark_items(POPPER_DATASET)
     zendo = next(it for it in items if it.id == "popper_pi/builtin_zendo1_pi_split")

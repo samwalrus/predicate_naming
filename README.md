@@ -108,12 +108,13 @@ Full metrics and examples are in [docs/phase2_symbolic_baseline.md](docs/phase2_
 ### Phase 3 — LLM & Neuro-Symbolic Naming Pipelines, Ablations, & Blind Round-Trip Faithfulness (Complete)
 Full tables, ablations, error taxonomy, and side-by-side examples are in [docs/phase3_llm_ablations.md](docs/phase3_llm_ablations.md).
 
-- **Pipelines (`llm_clients.py`, `llm_namer.py`, `roundtrip.py`):** Zero-extra-dependency disk-cached clients for local Ollama and Gemini API, 7 experimental conditions (`predicate_only`, `joint_lexical`, `joint_relational`, `neuro_symbolic_guarded`, plus 3 RQ2 signal ablations), and isolated SWI-Prolog Tier 2 Blind Round-Trip evaluation.
-- **Neuro-Symbolic Guardrails (`neuro_symbolic_guarded`):** Combines Feitelson's 3-step naming scaffold with two structural Phase 2 proofs: (1) **BFO Ontological Abstention** on type-clashing/overfit artifacts, and (2) a **Functorial `owl:inverseOf` Direction Guardrail** (*Canonicalize reversed `inv_k` → Name in forward order → Reflect predicate & head variables back*).
-- **Phase 3 Headline Results (`qwen2.5-coder:7b` & `qwen2.5-coder:14b`, unified `14b` blind Tier 2 judge, 0 errors across 1,834 live calls, 100% SWI-Prolog equivalence):**
+- **Pipelines (`llm_clients.py`, `llm_namer.py`, `roundtrip.py`, `logical_english.py`):** Zero-extra-dependency disk-cached clients for local Ollama and Gemini API, 7 experimental conditions (`predicate_only`, `joint_lexical`, `joint_relational`, `neuro_symbolic_guarded`, plus 3 RQ2 signal ablations), isolated SWI-Prolog Tier 2 Blind Round-Trip evaluation, and a deterministic **Logical English gloss compiler** inspired by Kowalski's Logical English and [`gocam-sd`](https://github.com/samwalrus/gocam-sd).
+- **Neuro-Symbolic Guardrails (`neuro_symbolic_guarded`):** Combines Feitelson's 3-step naming scaffold with three structural Phase 2 proofs: (1) **BFO Ontological Abstention** on type-clashing/overfit artifacts, (2) a **Functorial `owl:inverseOf` Direction Guardrail** (*Canonicalize reversed `inv_k` → Name in forward order → Reflect predicate & head variables back*), and (3) a **BFO Variable-Type Disjointness Guardrail** blocking LLM variable names that collide with another declared `bias.pl` type (e.g., naming an `order` variable `Customer`).
+- **Phase 3 Headline Results (`qwen2.5-coder:7b` & `qwen2.5-coder:14b`, unified `14b` blind Tier 2 judge, 0 errors across 1,861 live calls, 100% SWI-Prolog equivalence):**
   - **RQ1 (Joint vs. Predicate-Only):** Leaving variables as `A, B` (`predicate_only`, Gentili et al. 2025 baseline) degrades Bench A Tier 2 round-trip F1 *below raw `inv1(A, B)`* at 7B (`0.538` vs `0.584`) and drives real Popper-PI Bench B direction errors to **`55.6%`** at 14B. Joint variable naming immediately raises Bench A round-trip F1 by **+0.18 to +0.24** (`0.538 → 0.775` at 7B; `0.703 → 0.880` at 14B).
-  - **RQ2 (Signal Ablations):** Adding `bias.pl` types boosts 7B predicate F1 (`0.287 → 0.374`) and doubles variable F1 (`0.131 → 0.266`). Adding caller clauses boosts variable F1 further (`0.417`) but causes caller-name leakage into unguarded 7B predicate names (`0.308`), which our symbolic guardrails eliminate (**`0.548`** PredBestF1 — outperforming unguarded 14B `predicate_only` and `joint_lexical`).
-  - **RQ3 (Directionality & Kemp–Regier Frontier):** Pure LLMs fail the Argument-Swap Stress Test (`0/48` on 7B; `0/17` on real Popper-PI at 14B). Our Functorial `owl:inverseOf` Guardrail lifts `14b neuro_symbolic_guarded` to **`0.502` RelF1**, **`0.525` VarF1** (#1 overall), **`0.933` singleton `_` F1** (vs `0.000` for all pure-LLM 14B modes), **`82.4%` strict / `100%` coherent Bench B swaps** (`100%` head-var swaps), and **`56.0%` exact Bench B Tier 2 reconstruction** (`0.573` F1). Meanwhile, zero-LLM `symbolic_relational` hits **`0.827` F1 / `80.0%` exact Bench B round-trip** via higher-complexity compositional names, quantifying Kemp & Regier's complexity–informativeness Pareto frontier.
+  - **RQ2 (Signal Ablations):** Adding `bias.pl` types boosts 7B predicate F1 (`0.287 → 0.374`) and doubles variable F1 (`0.131 → 0.266`). Adding caller clauses boosts variable F1 further (`0.417`) but causes caller-name leakage into unguarded 7B predicate names (`0.308`), which our symbolic guardrails eliminate (**`0.548`** PredBestF1 / **`0.431`** VarF1 — outperforming unguarded 14B `predicate_only` and `joint_lexical`).
+  - **RQ3 (Directionality & Kemp–Regier Frontier):** Pure LLMs fail the Argument-Swap Stress Test (`0/48` on 7B; `0/17` on real Popper-PI at 14B). Our Functorial `owl:inverseOf` + BFO guardrails lift `14b neuro_symbolic_guarded` to **`0.502` RelF1**, **`0.525` VarF1** (#1 overall), **`0.933` singleton `_` F1** (vs `0.000` for all pure-LLM 14B modes), **`82.4%` strict / `100%` coherent Bench B swaps** (`100%` head-var swaps), and **`60.0%` exact Bench B Tier 2 reconstruction** (`0.613` F1). Meanwhile, zero-LLM `symbolic_relational` hits **`0.827` F1 / `80.0%` exact Bench B round-trip** via higher-complexity compositional names, quantifying Kemp & Regier's complexity–informativeness Pareto frontier.
+  - **Key → Deterministic Logical English Gloss (`logical_english.py`):** Treating the concise neuro-symbolic name as a *key* paired with a zero-LLM, zero-ontology Logical English gloss compiled from the shared Prolog AST breaks through the Kemp–Regier trade-off—achieving **`1.000` F1 / `100.0%` exact match (25/25) and `0.0%` direction errors (0/17)** on real Popper-PI Benchmark B while keeping **100% (2/2) honest BFO artifact abstention**, and upgrading smoothly to fluent domain prose when backed by a micro-ontology (such as RO/GO in [`gocam-sd`](https://github.com/samwalrus/gocam-sd)).
   - **RQ4 (Artifact Hallucination):** Every pure-LLM mode at 7B and 14B hallucinated names on Popper's Zendo1 type-clash and sparse kinship artifacts (`is_red_contact_piece`, `is_valid_piece`, `parent_child`), whereas `neuro_symbolic_guarded` achieved **100% (2/2) honest abstention** with **0 false positives**.
 
 ### Upcoming Phase
@@ -142,7 +143,8 @@ predicate_naming/
 │   ├── symbolic_namer.py           # Zero-LLM joint variable + predicate namer
 │   ├── eval_harness.py             # Tier 1 & Tier 2 SWI-Prolog round-trip evaluation harness
 │   ├── llm_clients.py              # Disk-cached Gemini & Ollama REST clients + mock client
-│   ├── llm_namer.py                # 7 LLM/neuro-symbolic presets + Functorial owl:inverseOf guardrail
+│   ├── llm_namer.py                # 7 LLM/neuro-symbolic presets + Functorial & BFO guardrails
+│   ├── logical_english.py          # Deterministic Key -> Logical English gloss compiler
 │   ├── roundtrip.py                # Tier 2 blind LLM reconstruction & SWI-Prolog verifier
 │   └── gold_specs_part{1,2}.py     # 60 curated, executable gold Prolog programs
 ├── benchmarks/
@@ -151,7 +153,8 @@ predicate_naming/
 ├── results/
 │   ├── phase2_symbolic_report.json # Machine-readable Phase 2 benchmark results
 │   ├── phase3_ollama_qwen2.5-coder_7b.json  # Phase 3 7B + RQ2 ablations + 14B blind Tier 2
-│   └── phase3_ollama_qwen2.5-coder_14b.json # Phase 3 14B main modes + 14B blind Tier 2
+│   ├── phase3_ollama_qwen2.5-coder_14b.json # Phase 3 14B main modes + 14B blind Tier 2
+│   └── phase3_key_plus_le_bench_b.json      # Phase 3 Key + Zero-Ontology LE Gloss Tier 2 results
 ├── scripts/
 │   ├── build_anonymized_gold.py    # Builds & SWI-Prolog-verifies Benchmark A
 │   ├── generate_popper_pi_tasks.py
@@ -159,6 +162,7 @@ predicate_naming/
 │   ├── annotate_phase1_audit.py    # Applies audit taxonomy & computes corpus statistics
 │   ├── run_phase2_eval.py          # Runs Phase 2 baselines & SWI-Prolog equivalence checks
 │   ├── run_phase3_eval.py          # Runs Phase 3 Gemini/Ollama suites & Tier 2 round-trip
+│   ├── eval_key_plus_le.py         # Runs Benchmark B Tier 2 for Short Key + LE Gloss
 │   └── analyze_phase3_results.py   # Reproduces all Phase 3 diagnostic & qualitative tables
 ├── study/                          # Phase 4 web questionnaire (upcoming)
 ├── tests/                          # Unit & benchmark integrity tests (Phases 1-3)
