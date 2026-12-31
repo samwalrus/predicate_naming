@@ -16,6 +16,9 @@ dev = [
     "ruff>=0.5",
 ]
 
+[project.scripts]
+predicate-name = "predicate_naming.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

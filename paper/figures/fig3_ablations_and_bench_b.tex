@@ -1,0 +1,53 @@
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=5.5pt,
+  width=\textwidth,
+  height=5.6cm,
+  ylabel={Score (Bench A)},
+  ymin=0, ymax=0.68,
+  symbolic x coords={Int.,+Typ,+Call,+Ext,+Guard},
+  xtick=data,
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+  ymajorgrids=true,
+  grid style={draw=slate!20}
+]
+\addplot[fill=accent!80, draw=accent] coordinates {(Int.,0.2872) (+Typ,0.3742) (+Call,0.3077) (+Ext,0.3103) (+Guard,0.5476)};
+\addplot[fill=forest!75, draw=forest] coordinates {(Int.,0.1307) (+Typ,0.2659) (+Call,0.4170) (+Ext,0.3818) (+Guard,0.4314)};
+\addplot[fill=amber!85, draw=amber!85!black] coordinates {(Int.,0.0000) (+Typ,0.0000) (+Call,0.0000) (+Ext,0.0000) (+Guard,0.5161)};
+\legend{PredF1, VarF1, SwapFlip}
+\end{axis}
+\end{tikzpicture}
+\caption{RQ2 signal ablations on \texttt{qwen2.5-coder:7b}.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=6.5pt,
+  width=\textwidth,
+  height=5.6cm,
+  ylabel={Rate (Bench B)},
+  ymin=0, ymax=1.12,
+  symbolic x coords={Raw,PO-14B,JR-14B,NS-14B,Sym,NS+LE},
+  xtick=data,
+  x tick label style={rotate=20, anchor=east, font=\scriptsize},
+  y tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, draw=none},
+  ymajorgrids=true,
+  grid style={draw=slate!20}
+]
+\addplot[fill=forest!80, draw=forest] coordinates {(Raw,0.1481) (PO-14B,0.3333) (JR-14B,0.3704) (NS-14B,0.6000) (Sym,0.8000) (NS+LE,1.0000)};
+\addplot[fill=crimson!75, draw=crimson] coordinates {(Raw,0.4444) (PO-14B,0.5556) (JR-14B,0.3333) (NS-14B,0.4118) (Sym,0.2353) (NS+LE,0.0000)};
+\legend{RT Exact Match ($\uparrow$), Dir. Error ($\downarrow$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Real Popper-PI Tier~2 round-trip faithfulness.}
+\end{subfigure}

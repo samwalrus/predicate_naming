@@ -1,0 +1,9 @@
+{
+  "templates": {
+    "direct_role/2": "{0} directly holds role {1}",
+    "temp_role/2": "{0} temporarily holds role {1}",
+    "read_perm/2": "role {0} grants read access to {1}",
+    "write_perm/2": "role {0} grants write access to {1}"
+  },
+  "curie_labels": {}
+}

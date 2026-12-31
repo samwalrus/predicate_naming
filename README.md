@@ -2,6 +2,8 @@
 
 *Can machines not only discover new logical concepts from data, but give them honest, human-understandable names—and know when a "discovered concept" isn't a real concept at all?*
 
+> **Manuscript & Drop-In Tool:** Read the full compiled draft paper ([paper/predicate_naming_paper.pdf](paper/predicate_naming_paper.pdf) | [LaTeX source](paper/predicate_naming_paper.tex)), try the zero-dependency **`predicate-name`** CLI ([Quickstart](#drop-in-cli--python-api-predicate-name)), or take/share the live Phase 4 human evaluation quiz ([study/](study/README.md)).
+
 ---
 
 ## The Problem (For a Lay Reader)
@@ -128,20 +130,72 @@ Full deployment, Google Sheets setup, sample-size power guide, and recruitment b
   4. **Blind 4-Way Style Preference (2 trials):** Shuffled side-by-side ranking of `raw_ilp`, `predicate_only`, zero-LLM `symbolic_relational`, and `neuro_symbolic_le`.
 - **Statistical Response Analyzer (`scripts/analyze_phase4_study.py`):** Zero-dependency analyzer computing Latin-square balance, per-condition accuracy, median reaction times, gloss open rates, artifact rejection rates, novice-vs-expert breakdowns, and exact two-sided paired McNemar & Sign tests.
 
+### Paper & Drop-In CLI (`paper/` & `predicate-name`)
+
+- **Publication Manuscript ([paper/predicate_naming_paper.pdf](paper/predicate_naming_paper.pdf)):** 14-page LaTeX manuscript (`paper/predicate_naming_paper.tex`, `paper/references.bib`, and reproducible TikZ/pgfplots figures generated from the Phase 2–3 JSON outputs via `scripts/build_paper_figures.py`) covering the dual benchmarks, `predicate-name` architecture, RQ1–RQ4 results, Kemp–Regier Pareto frontier, Key → Logical English gloss evaluation, and Phase 4 study protocol.
+- **Drop-In `predicate-name` CLI & Python API (`src/predicate_naming/cli.py`, `api.py`):** Zero-dependency tool for Popper, Metagol, and SWI-Prolog users supporting offline zero-LLM (`--mode symbolic`) and local/cloud neuro-symbolic (`--mode neuro-symbolic`) renaming, BFO artifact abstention, `library(yall)` adapters, and deterministic Logical English glosses (with optional micro-ontology JSON templates).
+
+---
+
+## Drop-In CLI & Python API (`predicate-name`)
+
+Install editable (`pip install -e .` or `uv pip install -e .`) and run directly on any Popper / Metagol / Prolog program containing `inv1`, `inv2`, ... (or pipe via stdin `-`):
+
+```bash
+# 1. Zero-LLM offline renaming + deterministic Logical English glosses
+predicate-name examples/popper_access_control.pl \
+  --bias examples/popper_access_control_bias.pl --yall
+
+# 2. Neuro-symbolic guarded renaming via local Ollama + micro-ontology glosses
+predicate-name examples/popper_access_control.pl \
+  --bias examples/popper_access_control_bias.pl \
+  --mode neuro-symbolic --provider ollama --model qwen2.5-coder:14b \
+  --templates examples/micro_ontology_templates.json \
+  --format markdown
+
+# 3. Machine-readable JSON output (or stdin piping with '-')
+cat examples/popper_access_control.pl | predicate-name - --format json
+```
+
+Or use the Python API directly inside an ILP post-processor:
+
+```python
+from predicate_naming import rename_prolog_program
+
+result = rename_prolog_program(
+    program_code=open("examples/popper_access_control.pl").read(),
+    bias_code=open("examples/popper_access_control_bias.pl").read(),
+    mode="symbolic",  # or "neuro-symbolic" with provider="ollama" | "gemini"
+)
+print(result.to_prolog_with_comments(include_gloss=True, include_yall=True))
+```
+
 ---
 
 ## Repository Layout
 
 ```text
 predicate_naming/
-├── README.md                       # Project overview, ideas, and roadmap
-├── pyproject.toml                  # Python package configuration
+├── README.md                       # Project overview, CLI quickstart, and roadmap
+├── pyproject.toml                  # Python package & `predicate-name` console entry point
 ├── docs/
 │   ├── literature_notes.md         # ILP, cognitive science, Prolog, BFO, & Inoue MLA notes
 │   ├── phase1_audit.md             # Phase 1 corpus stats & empirical audit of Popper PI
 │   ├── phase2_symbolic_baseline.md # Phase 2 symbolic baseline & Tier 1-2 results
 │   └── phase3_llm_ablations.md     # Phase 3 7B/14B LLM, ablation, & Tier 2 round-trip report
+├── paper/
+│   ├── predicate_naming_paper.pdf  # Compiled 14-page manuscript
+│   ├── predicate_naming_paper.tex  # LaTeX manuscript source
+│   ├── references.bib              # Verified BibTeX bibliography
+│   └── figures/                    # Reproducible TikZ/pgfplots vector figures
+├── examples/
+│   ├── popper_access_control.pl        # Real reversed Popper-PI example program
+│   ├── popper_access_control_bias.pl   # Matching Popper bias.pl declarations
+│   └── micro_ontology_templates.json   # Optional micro-ontology Logical English templates
 ├── src/predicate_naming/
+│   ├── api.py                      # Public `rename_prolog_program` & `NamingResult` API
+│   ├── cli.py                      # `predicate-name` CLI entry point
+│   ├── __main__.py                 # `python -m predicate_naming` runner
 │   ├── prolog.py                   # Prolog AST parser, anonymizer, swapper, SWI-Prolog runner
 │   ├── schema.py                   # Unified BenchmarkItem / InventedPredicateRecord schema
 │   ├── popper_runner.py            # Isolated subprocess runner for Popper
@@ -171,24 +225,29 @@ predicate_naming/
 │   ├── eval_key_plus_le.py         # Runs Benchmark B Tier 2 for Short Key + LE Gloss
 │   ├── analyze_phase3_results.py   # Reproduces all Phase 3 diagnostic & qualitative tables
 │   ├── build_phase4_study.py       # Generates & SWI-Prolog-verifies Phase 4 study bundle
-│   └── analyze_phase4_study.py     # Statistical analyzer for Phase 4 human responses
+│   ├── analyze_phase4_study.py     # Statistical analyzer for Phase 4 human responses
+│   └── build_paper_figures.py      # Generates paper/figures/*.tex from Phase 2-3 JSONs
 ├── study/                          # Phase 4 static web study (index.html, app.js, README.md)
-├── tests/                          # Unit & benchmark integrity tests (Phases 1-4)
+├── tests/                          # Unit, CLI/API, & benchmark integrity tests (Phases 1-4)
 └── third_party/                    # Local Popper / Metagol checkouts (gitignored)
 ```
 
 ---
 
-## Quickstart
+## Development & Reproducibility Quickstart
 
-Requires Python 3.12+ and [SWI-Prolog](https://www.swi-prolog.org/) (`swipl`).
+Requires Python 3.12+ and [SWI-Prolog](https://www.swi-prolog.org/) (`swipl`). Compiling the paper requires LaTeX (`latexmk` / TeX Live / MacTeX).
 
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python pytest ruff -e .
 
-# Run unit & benchmark integrity tests
+# Run full unit, CLI/API, and benchmark integrity test suite
 .venv/bin/pytest -v
+
+# Regenerate vector figures and recompile the LaTeX manuscript
+.venv/bin/python scripts/build_paper_figures.py
+cd paper && latexmk -pdf -interaction=nonstopmode predicate_naming_paper.tex && latexmk -c
 
 # Rebuild & SWI-Prolog-verify Benchmark A (anonymized_gold)
 .venv/bin/python scripts/build_anonymized_gold.py

@@ -1,0 +1,39 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=6.6cm,
+  xlabel={Mean Predicate Key Complexity (sub-tokens on coherent Benchmark B predicates)},
+  ylabel={Tier 2 Blind Round-Trip F1 (SWI-Prolog)},
+  xmin=0.6, xmax=6.4,
+  ymin=0.10, ymax=1.08,
+  grid=both,
+  grid style={line width=.2pt, draw=slate!15},
+  major grid style={line width=.4pt, draw=slate!25},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  clip=false
+]
+\addplot[dashed, thick, draw=slate!55] coordinates {(1,0.1877) (2.33,0.4979) (4.52,0.6133) (5.56,0.8267)};
+\draw[-{Stealth[length=2.3mm]}, thick, forest!80!black] (axis cs:4.52,0.6333) -- node[left=2pt, font=\scriptsize, text=forest!80!black] {+LE Gloss} (axis cs:4.52,0.9750);
+\addplot[only marks, mark=square*, mark size=2.7pt, color=slate] coordinates {(1,0.1877)};
+\node[font=\scriptsize, below right=2pt, text=slate] at (axis cs:1,0.1877) {Raw ILP};
+\addplot[only marks, mark=triangle*, mark size=2.7pt, color=crimson] coordinates {(2.22,0.2840)};
+\node[font=\scriptsize, below right=2pt, text=crimson] at (axis cs:2.22,0.2840) {PO-7B};
+\addplot[only marks, mark=o, mark size=2.7pt, color=crimson] coordinates {(1.63,0.3561)};
+\node[font=\scriptsize, below left=2pt, text=crimson] at (axis cs:1.63,0.3561) {JR-7B};
+\addplot[only marks, mark=triangle*, mark size=2.7pt, color=amber!85!black] coordinates {(2.93,0.4074)};
+\node[font=\scriptsize, below right=2pt, text=amber!85!black] at (axis cs:2.93,0.4074) {PO-14B};
+\addplot[only marks, mark=diamond*, mark size=2.7pt, color=amber!85!black] coordinates {(2.33,0.4979)};
+\node[font=\scriptsize, above left=2pt, text=amber!85!black] at (axis cs:2.33,0.4979) {JL-14B};
+\addplot[only marks, mark=o, mark size=2.7pt, color=amber!85!black] coordinates {(2.11,0.4239)};
+\node[font=\scriptsize, left=2pt, text=amber!85!black] at (axis cs:2.11,0.4239) {JR-14B};
+\addplot[only marks, mark=pentagon*, mark size=2.7pt, color=accent] coordinates {(3.68,0.5143)};
+\node[font=\scriptsize, below right=2pt, text=accent] at (axis cs:3.68,0.5143) {NS-7B};
+\addplot[only marks, mark=*, mark size=2.7pt, color=accent] coordinates {(4.52,0.6133)};
+\node[font=\scriptsize, below right=2pt, text=accent] at (axis cs:4.52,0.6133) {NS-14B (Key)};
+\addplot[only marks, mark=square*, mark size=2.7pt, color=forest] coordinates {(5.56,0.8267)};
+\node[font=\scriptsize, above=2pt, text=forest] at (axis cs:5.56,0.8267) {Symbolic (0-LLM)};
+\addplot[only marks, mark=star, mark size=3.4pt, color=forest!80!black] coordinates {(4.52,1.0000)};
+\node[font=\scriptsize, left=2pt, text=forest!80!black] at (axis cs:4.52,1.0000) {NS-14B + LE Gloss};
+\end{axis}
+\end{tikzpicture}

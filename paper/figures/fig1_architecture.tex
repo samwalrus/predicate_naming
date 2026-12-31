@@ -1,0 +1,41 @@
+\begin{tikzpicture}[
+  node distance=5.5mm and 6mm,
+  font=\footnotesize,
+  box/.style={rectangle, rounded corners=3pt, draw=slate!70, fill=slate!5,
+              align=center, minimum height=9mm, inner sep=4pt},
+  gate/.style={rectangle, rounded corners=3pt, draw=accent!80, fill=accent!8,
+               align=center, minimum height=9mm, inner sep=4pt},
+  warn/.style={rectangle, rounded corners=3pt, draw=crimson!80, fill=crimson!8,
+               align=center, minimum height=8mm, inner sep=4pt},
+  llm/.style={rectangle, rounded corners=3pt, draw=amber!85!black, fill=amber!12,
+              align=center, minimum height=9mm, inner sep=4pt},
+  outbox/.style={rectangle, rounded corners=3pt, draw=forest!80, fill=forest!8,
+                 align=center, minimum height=9mm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=slate!75}
+]
+% Row 1: Input -> Meta Analyzer -> Gate 1
+\node[box, text width=28mm] (inp) {\textbf{Raw ILP Output}\\ \texttt{inv1(A,B)} + \texttt{bias.pl}};
+\node[gate, right=of inp, text width=34mm] (meta) {\textbf{Symbolic Meta-Analyzer}\\ Types, OWL~2~RL, \texttt{inverseOf},\\ BFO Clashes, Consequences};
+\node[gate, right=of meta, text width=28mm] (g1) {\textbf{Gate 1: BFO Gate}\\ Artifact?\\ (Type clash / overfit)};
+\node[warn, right=of g1, text width=30mm] (abstain) {\textbf{Honest}\\ \textbf{Abstention}\\ \texttt{artifact\_*}\\ + BFO Warning};
+
+% Row 2: Gate 2 (Functorial) -> LLM -> Reflect -> Gate 3
+\node[gate, below=9mm of g1, text width=30mm] (g2a) {\textbf{Gate 2a: Canonicalize}\\ Align reversed \texttt{inv\_k}\\ to forward BK order};
+\node[llm, left=of g2a, text width=33mm] (llm) {\textbf{Joint Namer (LLM / 0-LLM)}\\ Feitelson 3-step scaffold,\\ Triska \texttt{arg1\_arg2}, singletons \texttt{\_}};
+\node[gate, left=of llm, text width=29mm] (g2b) {\textbf{Gate 2b + Gate 3}\\ Functorial Reflect +\\ BFO Var-Type Guard};
+
+% Row 3: Dual OBO/BFO output
+\node[outbox, below=9mm of llm, text width=62mm] (keyout) {\textbf{Dual Output (OBO/BFO Entry)}\\
+  \textbf{1. Short Key + Executable Prolog:} \texttt{role\_user(Role, User)}\\
+  \textbf{2. Deterministic LE Gloss:} AST $\to$ Controlled English\\
+  (\emph{Zero-Ontology} or optional \emph{Micro-Ontology} templates)};
+
+\draw[arr] (inp) -- (meta);
+\draw[arr] (meta) -- (g1);
+\draw[arr] (g1) -- node[above, font=\scriptsize] {Yes} (abstain);
+\draw[arr] (g1) -- node[right, font=\scriptsize] {Coherent} (g2a);
+\draw[arr] (g2a) -- (llm);
+\draw[arr] (llm) -- (g2b);
+\draw[arr] (g2b.south) |- (keyout.west);
+\draw[arr, dashed] (abstain.south) |- (keyout.east);
+\end{tikzpicture}

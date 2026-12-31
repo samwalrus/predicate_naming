@@ -1,0 +1,390 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{subcaption}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+% Palette matching our study and figures
+\definecolor{slate}{HTML}{334155}
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{forest}{HTML}{15803D}
+\definecolor{amber}{HTML}{B45309}
+\definecolor{crimson}{HTML}{B91C1C}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+
+\lstdefinelanguage{PrologClean}{
+  morekeywords={is,mod},
+  sensitive=true,
+  morecomment=[l]{\%},
+  morestring=[b]',
+}
+\lstset{
+  language=PrologClean,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  commentstyle=\color{slate!75}\itshape,
+  aboveskip=6pt,
+  belowskip=6pt,
+}
+
+\title{\textbf{Faithful Predicate and Variable Naming\\
+for Inductive Logic Programming:\\
+Ontological Guardrails, Functorial Reflection,\\
+and Deterministic Logical English Glosses}}
+
+\author{
+  Samuel R.\ Neaves\\
+  Cardiff University \quad (\href{https://orcid.org/0000-0002-4064-3794}{ORCID: 0000-0002-4064-3794})\\
+  \texttt{\href{https://github.com/samwalrus/predicate_naming}{github.com/samwalrus/predicate\_naming}}
+}
+
+\date{Working Draft (2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Inductive Logic Programming (ILP) systems such as Popper can automatically invent intermediate predicates to compress and generalize relational rules, yet emit anonymous symbols (\texttt{inv1}, \texttt{inv2}) and positional letter variables (\texttt{A}, \texttt{B}, \texttt{C}). While Large Language Models (LLMs) readily name familiar human-written functions, an empirical audit of 26 real Popper~5.0 predicate-invention programs across 8 domains reveals systematic failure modes absent from textbook benchmarks: \textbf{75\%} of Popper's directional invented predicates emerge in reversed argument order relative to background relations, and search occasionally synthesizes ontologically incoherent artifacts (cross-clause type clashes and disconnected overfit hybrids). We introduce \texttt{predicate-name}, an open-source, zero-dependency Python tool and neuro-symbolic framework that jointly names invented predicates and clause variables, enforces three formal symbolic guardrails grounded in Basic Formal Ontology (BFO) and OWL~2~RL---(i)~\emph{BFO artifact abstention}, (ii)~\emph{functorial \texttt{owl:inverseOf} canonicalize--name--reflect}, and (iii)~\emph{BFO variable-type disjointness}---and compiles every concise predicate key into a zero-hallucination deterministic \emph{Logical English} gloss directly from the Prolog AST. Across 60 SWI-Prolog-verified human gold programs (440 variable slots, 31 argument swaps) and 26 real Popper-PI programs (27 invented predicates, 17 swaps), evaluated via an executable \emph{Blind SWI-Prolog Round-Trip Reconstruction} metric, unguarded 7B and 14B LLMs score \textbf{0\%} on real Popper argument swaps, hallucinate on 100\% of artifacts, and under predicate-only renaming degrade faithful reconstruction with up to \textbf{55.6\%} direction errors. Adding our symbolic guardrails allows a 7B model to outperform unguarded 14B baselines, lifts 14B relational F1 to \textbf{0.502}, variable F1 to \textbf{0.525}, singleton \texttt{\_} F1 from \textbf{0.000} to \textbf{0.933}, and coherent Popper swap sensitivity to \textbf{100\%} with \textbf{100\%} honest artifact abstention. Furthermore, pairing concise neuro-symbolic keys with deterministic zero-ontology Logical English glosses breaks through the Kemp--Regier complexity--informativeness trade-off, reaching \textbf{1.000 F1 (25/25 exact match)} and \textbf{0.0\% direction errors} on real Popper-PI outputs. We also present a deployed, SWI-Prolog-verified 4$\times$4 Latin-square human study protocol targeting CS students and Prolog practitioners.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A central promise of Inductive Logic Programming (ILP) is \emph{ultra-strong machine learning} \citep{muggleton2018ultrastrong}: learned hypotheses are executable symbolic programs that human domain experts can inspect, audit, debug, and reuse. Predicate invention (PI) extends this capability by allowing learners such as DUCE \citep{muggleton1987duce}, CIGOL \citep{muggleton1988cigol}, and Popper \citep{cropper2021popper} to synthesize new intermediate predicates absent from the supplied background vocabulary. Yet modern ILP solvers leave invented predicates as opaque tokens (\texttt{inv1/2}, \texttt{inv2/3}) and clause variables as anonymous letters (\texttt{A}, \texttt{B}, \texttt{C}).
+
+Consider a real program discovered by Popper~5.0 in our benchmark when learning two-step ownership transfers from \texttt{sold(Seller, Buyer, Item)} and \texttt{gifted(Giver, Receiver, Item)}:
+\begin{lstlisting}
+inv1(A, B, C) :- gifted(B, A, C).
+inv1(A, B, C) :- sold(B, A, C).
+transferred_twice(A, B, C) :- inv1(D, A, C), inv1(B, D, C).
+\end{lstlisting}
+This theory achieves 100\% precision and recall, yet presents three distinct comprehension hazards: (1)~the invented predicate carries no semantic label, (2)~the four anonymous variables force the reader to track unification links mentally across scrambled body literals, and (3)~Popper silently \emph{inverted} the first two arguments of \texttt{inv1} relative to \texttt{sold/3} and \texttt{gifted/3}, placing the \emph{receiver} before the \emph{sender}.
+
+A natural question is whether LLMs have already solved this problem. Recent work by \citet{gentili2025renaming} showed promising post-hoc LLM predicate renaming on six case studies, while library-learning frameworks such as LILO \citep{grand2024lilo} demonstrate that semantic names and docstrings are critical for downstream reuse. However, prior ILP renaming studies freeze clause variables (\texttt{A}, \texttt{B}, \texttt{C}), evaluate primarily on hand-crafted forward-order rules rather than messy solver outputs, omit zero-LLM symbolic baselines, and rely on subjective LLM-as-a-Judge scores that can be fooled by fluent but logically reversed labels.
+
+In this paper we ask four tightly coupled research questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Joint vs.\ Predicate-Only Naming):} Does jointly naming clause variables and invented predicates outperform renaming predicates in isolation?
+  \item \textbf{RQ2 (Signal Ablations):} What is the marginal value of defining intension, \texttt{bias.pl} type declarations, caller call-site context, extensional ground tuples, and symbolic meta-level guardrails?
+  \item \textbf{RQ3 (Naming Style, Directionality, and Communicative Efficiency):} How do ordered relational role-compound names (\texttt{child\_parent/2}, \texttt{role\_user/2}; \citealp{triska_power}) compare against concise lexical verb/noun names (\texttt{parent/2}, \texttt{access/2}) under argument-swap stress tests and blind reconstruction?
+  \item \textbf{RQ4 (Ontological Nameability and Hallucination):} How often do real Popper inventions represent genuine domain concepts versus compression or overfit artifacts, and can formal ontological guardrails prevent LLMs from hallucinating plausible names for broken rules?
+\end{itemize}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Dual SWI-Prolog-Verified Benchmarks \& Empirical Audit (Section~\ref{sec:benchmarks}):} We release Benchmark~A (60 anonymized human Prolog programs, 64 helpers, 440 gold variables, 31 verified argument swaps across 11 domains) paired with Benchmark~B (26 real Popper~5.0 PI programs, 27 invented predicates, 17 swaps across 8 domains), revealing a 75\% argument-reversal rate and genuine ontological artifacts in authentic Popper runs.
+  \item \textbf{\texttt{predicate-name}: A Drop-In Neuro-Symbolic Tool with Three Formal Guardrails (Section~\ref{sec:method}):} We package a zero-dependency Python CLI and library combining a Phase~2 symbolic meta-analyzer (OWL~2~RL, BFO disjointness, \texttt{owl:inverseOf}, algebraic consequences) with three structural guardrails---BFO artifact abstention, functorial canonicalize--name--reflect, and BFO variable-type disjointness---guaranteeing 100\% SWI-Prolog semantic preservation.
+  \item \textbf{OBO/BFO Two-Part Concept Entries: Short Key $\to$ Deterministic Logical English Gloss (Section~\ref{sec:le}):} Bridging ILP predicate invention and relational subgroup discovery \citep{neaves2026gocamsd}, we compile every concise predicate key into a deterministic, zero-hallucination Logical English gloss \citep{kowalski2023logicalenglish}, supporting both zero-ontology mode (from AST + \texttt{bias.pl} alone) and optional micro-ontology templates.
+  \item \textbf{Executable Four-Tier Evaluation \& Live Human Study (Sections~\ref{sec:eval}--\ref{sec:phase4}):} We introduce automated \emph{Blind SWI-Prolog Round-Trip Reconstruction} alongside an Argument-Swap Stress Test, complete 7B/14B scaling and ablation experiments, and a deployed 4$\times$4 Latin-square human comprehension, bug-spotting, and artifact-triage study.
+\end{enumerate}
+
+% ============================================================================
+\section{Background and Theoretical Grounding}
+\label{sec:background}
+
+\paragraph{Predicate Invention and Comprehensibility in ILP.}
+Classical constructive induction systems such as DUCE \citep{muggleton1987duce} and CIGOL \citep{muggleton1988cigol} relied on human oracles to validate and name invented predicates \citep{stahl1996predicate}. \citet{muggleton2018ultrastrong} established empirically that meaningful public predicate names improve human program comprehension over anonymous symbols (\texttt{p1/2}) and introduced human naming time as a cognitive proxy. Closest to our work, \citet{gentili2025renaming} benchmarked seven LLMs on post-hoc predicate renaming across six small case studies, explicitly freezing clause variables (\emph{``Do NOT change the body and the variables''}). Notably, on their sole asymmetric arithmetic helper (\texttt{0 is mod(Y, X)}, \texttt{isDivisor}), 6/7 LLMs and all 4 LLM judges reversed argument direction (preferring \texttt{isDivisible}), while human raters ranked \texttt{isDivisor} first. Outside ILP, decompiler neural naming tools---JSNice \citep{raychev2015jsnice} and DIRTY \citep{chen2022dirty}---demonstrate that jointly predicting variable names and types over program dependency graphs outperforms predicting either alone, while DreamCoder \citep{ellis2021dreamcoder} and LILO \citep{grand2024lilo} show that library abstractions require semantic names and documentation for effective downstream reuse.
+
+\paragraph{Cognitive Science of Naming and Relational Prolog Conventions.}
+Human naming is neither exact string lookup nor unconstrained generation. \citet{feitelson2022names} found a median exact-match consensus of just 6.9\% among developers ($N=334$) despite high mutual comprehension, and proposed a 3-step cognitive naming scaffold (concept selection $\to$ word choice $\to$ assembly) that doubled judge-rated name quality. Cognitive semantics explains why relational naming is uniquely challenging: categories live at the \emph{basic level} \citep{rosch1976basic}, relational concepts depend on external role alignment \citep{gentner2005relational}, pragmatic choices depend on contrastive alternatives \citep{frank2012rsa}, and cross-linguistic kinship systems trace an optimal Pareto frontier trading off \emph{lexical simplicity} against \emph{communicative informativeness} \citep{kemp2012kinship}. In Prolog, \citet{triska_power} and \citet{okeefe1990craft} advocate naming relations by their ordered argument roles (\texttt{parent\_child/2}, \texttt{list\_length/2}), pluralizing collections (\texttt{Elem}/\texttt{Elems}), and marking unused singletons with \texttt{\_}, decoupling relation names from procedural verb directionality.
+
+\paragraph{Formal Ontology (BFO), Meta-Level Consequence Finding, and Logical English.}
+Naming an invented predicate is a miniature exercise in data-driven ontology engineering. Under Basic Formal Ontology (BFO; \citealp{arp2015bfo}) and OntoClean \citep{guarino2004ontoclean}, valid domain universals must respect strict type disjointness, distinguish rigid entity bearers (\texttt{Person}) from anti-rigid relational roles (\texttt{Seller}, \texttt{Buyer}), and avoid reifying arbitrary disjunctive shortcuts into genuine classes. \citet{landgrebe2022machines} argue that statistical LLMs manipulate surface token co-occurrence without formal semantic grounding, motivating symbolic guardrails and executable evaluation rather than linguistic self-judging. Complementing taxonomic ontology structure, \citet{inoue2004consequence} and \citet{inoue2013metaabduction} show how consequence finding and meta-level abduction reveal a predicate's inferential role---subsumption, algebraic invariants (symmetry, asymmetry, inverses), and causal gaps explained at call sites. Finally, formal OBO Foundry ontologies never rely on a short identifier alone: every term pairs a concise reusable label (\texttt{rdfs:label}) with a lossless formal definition (\texttt{IAO:0000115}). \citet{kowalski2023logicalenglish} provides an exact bridge via \emph{Logical English} (LE), a deterministic controlled natural language over Prolog---an approach recently applied to relational subgroup discovery over Gene Ontology Causal Activity Models (\texttt{gocam-sd}; \citealp{neaves2026gocamsd}), where each discovered subgroup \texttt{subgroup(X) :- \dots} functions as an invented unary predicate compiled into both Prolog and LE.
+
+% ============================================================================
+\section{Dual Benchmarks and Empirical Audit of Popper~5.0}
+\label{sec:benchmarks}
+
+Relying solely on human-written code hides solver pathologies, whereas relying solely on ILP outputs lacks controlled human ground-truth labels. We therefore constructed two complementary SWI-Prolog-verified benchmarks (Table~\ref{tab:benchmarks}).
+
+\begin{table}[t]
+\centering
+\caption{Summary of our dual SWI-Prolog-verified benchmarks.}
+\label{tab:benchmarks}
+\resizebox{\textwidth}{!}{%
+\small
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Benchmark & Domains & Programs & Helpers & Gold Vars (\texttt{\_}) & Swaps & Ground-BK RT \\
+\midrule
+\textbf{A: Anonymized Gold} & 11 & 60 & 64 & 440 (15) & 31 & 32 items (36 preds) \\
+\textbf{B: Real Popper-PI}  &  8 & 26 & 27 & --- (audited) & 17 & 26 items (27 preds) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Benchmark~A (Anonymized Gold).}
+We curated 60 executable human-written Prolog programs spanning 11 domains (kinship, graphs, relational databases, lists, strings, arithmetic/numbers, games/robotics, Michalski trains, Zendo, biomedical pathways, and knowledge graphs), covering 14 unary, 39 binary, and 11 ternary helper predicates. Following the JSNice/DIRTY anonymization paradigm, helper names are stripped to \texttt{inv1}, \texttt{inv2} and variables alpha-renamed to \texttt{A}, \texttt{B}, \texttt{C} (expanding anonymous \texttt{\_} into explicit singleton letters to test singleton recovery). Each helper carries dual human gold labels---relational (\texttt{parent\_child}) and lexical (\texttt{parent})---plus sampled positive/negative ground tuples and 31 SWI-Prolog-verified argument-swap variants where helper arguments \texttt{(A,B)} are flipped to \texttt{(B,A)} across heads and call sites while preserving target semantics.
+
+\paragraph{Benchmark~B (In-the-Wild Popper~5.0 PI Outputs).}
+We executed Popper~5.0 with \texttt{enable\_pi} across 35 tasks spanning 8 domains; 34 solved, yielding 26 active clean PI programs (100\% training precision and recall) containing 27 real Popper-invented predicates and 17 swap variants. Manual auditing exposed three findings with immediate consequences for naming systems:
+\begin{enumerate}
+  \item \textbf{75.0\% Argument-Reversal Rate (12/16):} Three-quarters of Popper's coherent directional binary and ternary inventions emerged with head arguments \emph{reversed} relative to the background predicates (e.g., \texttt{inv1(A,B) :- direct\_role(B,A)}, \texttt{inv1(A,B) :- edge(B,C), edge(C,A)}, \texttt{inv1(A,B,C) :- sold(B,A,C)}), because Popper's search assigns identical cost to \texttt{(A,B)} and \texttt{(B,A)}.
+  \item \textbf{Real Ontological and Overfit Artifacts (2/27):} On Popper's built-in \texttt{zendo1} split task, Popper invented a unary predicate \texttt{inv1(A)} whose clauses mix two disjoint \texttt{bias.pl} types---\texttt{piece} in Clauses~1 and~3 versus \texttt{state} in Clause~2 (\texttt{piece(A,B), red(B), rhs(B)}). On sparse kinship negatives (\texttt{artifact\_overfit\_kinship\_sparse}), Popper fused a 1-hop reversed \texttt{mother(B,A)} clause with a 2-hop paternal grandfather clause \texttt{father(B,C), father(C,A)} and invoked it through a disconnected caller join (\texttt{descendant(A,B) :- inv1(C,B), inv1(A,D)}).
+  \item \textbf{Borderline Non-Universal Disjunctions (3/27):} Popper also produced valid task-specific disjunctions lacking natural basic-level English nouns (e.g., \texttt{roof\_closed(A) ; short(A)} on trains), corresponding directly to \citet{arp2015bfo}'s critique of arbitrary disjunctive groupings.
+\end{enumerate}
+
+% ============================================================================
+\section{The \texttt{predicate-name} Framework and Drop-In Tool}
+\label{sec:method}
+
+Figure~\ref{fig:arch} summarizes our neuro-symbolic architecture, packaged as the zero-dependency Python library and CLI \texttt{predicate-name}.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig1_architecture.tex}}
+\caption{Architecture of \texttt{predicate-name}: symbolic meta-level analysis drives three formal guardrails (BFO artifact abstention, functorial \texttt{owl:inverseOf} canonicalization/reflection, and BFO variable-type disjointness) and emits a dual OBO/BFO-inspired concept entry pairing a short reusable key with a deterministic Logical English gloss.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Symbolic Meta-Level and Ontological Analyzer (\texttt{meta\_analyzer.py})}
+Given a Prolog program, \texttt{bias.pl}, and optional sampled extensions, a purely symbolic fixed-point analyzer computes a \texttt{PredicateMetaProfile} for every \texttt{inv*} symbol:
+\begin{itemize}
+  \item \textbf{Bidirectional Type Propagation \& BFO Disjointness:} Propagates \texttt{bias.pl} type declarations across body literals, invented heads, and caller clauses. If any head slot accumulates multiple conflicting declared types across clauses (e.g., \texttt{['piece', 'state']}), it raises a \texttt{has\_type\_clash} violation.
+  \item \textbf{OWL~2~RL Pattern \& Reversal Detection:} Classifies each invented predicate into its formal ontology constructor (\texttt{rdfs:\allowbreak subPropertyOf} union, \texttt{owl:\allowbreak inverseOf}, \texttt{owl:\allowbreak SymmetricProperty}, \texttt{owl:\allowbreak propertyChainAxiom}, existential defined class $\exists R.C$, recursive accumulator, or reified n-ary event) and extracts the exact head-to-BK slot permutation $\pi$ whenever head arguments are reversed relative to body flow (along with a canonical SWI-Prolog \texttt{library(yall)} forward adapter).
+  \item \textbf{Structural Overfit \& Consequence Profile:} Detects disconnected caller variable joins across existential subgoals, heterogeneous non-recursive clause depths, background subsumption, and extensional algebraic properties (symmetry, asymmetry, irreflexivity, transitivity, functionality; \citealp{inoue2004consequence}). Predicates triggering type clashes or disconnected overfit hybrids receive \texttt{nameability\_verdict = "artifact"}.
+\end{itemize}
+
+\subsection{Zero-LLM Symbolic Baseline (\texttt{symbolic\_namer.py})}
+To establish what symbolic structure buys at zero LLM cost, \texttt{symbolic\_namer} jointly names variables and invented predicates deterministically from the meta-profile: propagating caller and body roles (with inversion-aware \texttt{From}/\texttt{To} or \texttt{Source}/\texttt{Target} disambiguation for homogeneous-type relations), recovering singletons as \texttt{\_}, pluralizing list variables (\texttt{Elem}/\texttt{Elems}), avoiding background predicate shadowing, and synthesizing ordered relational names (\texttt{role\_user}, \texttt{to\_node\_from\_node\_two\_hop\_edge}) or explicit \texttt{artifact\_*} warnings.
+
+\subsection{Three Structural Neuro-Symbolic Guardrails (\texttt{llm\_namer.py})}
+Prompting alone fails on 7B--14B models (Section~\ref{sec:results}): LLMs ignore textual reversal warnings, fabricate names for artifacts, and violate \texttt{bias.pl} types. Our \texttt{neuro\_symbolic\_guarded} pipeline enforces three domain-agnostic structural guardrails around an LLM prompted with Feitelson's 3-step scaffold (using strictly out-of-domain examples such as \texttt{author\_book} to prevent prompt leakage):
+\begin{enumerate}
+  \item \textbf{Gate~1 — BFO Ontological Abstention:} If \texttt{nameability\_verdict == "artifact"}, bypass the LLM entirely and emit the deterministic \texttt{artifact\_*} diagnostic identifier.
+  \item \textbf{Gate~2 — Functorial \texttt{owl:inverseOf} Guardrail (\emph{Canonicalize $\to$ Name $\to$ Reflect}):} Whenever a coherent invented predicate \texttt{inv\_k} has a non-identity BK permutation $\pi$ (mapping original head index $i$ to canonical BK slot $\pi(i)$), we permute every head, call site, and extension tuple of \texttt{inv\_k} by $\pi^{-1}$ and alpha-rename defining clauses into canonical forward order (\texttt{inv1(A,B) :- father(A,B)}) before invoking the LLM. Once the LLM returns a forward relational name and head variable roles (e.g., \texttt{parent\_child(Parent, Child)}), we map clause variables back via the inverse bijection and functorially reflect the predicate name via $\pi$ (\texttt{child\_parent(Child, Parent)}; ternary \texttt{seller\_buyer\_item} $\to$ \texttt{buyer\_seller\_item}). This guarantees directional equivariance by construction and deduplicates cache calls across swapped pairs.
+  \item \textbf{Gate~3 — BFO Variable-Type Disjointness:} For any clause variable with an unambiguous inferred \texttt{bias.pl} type $t \in \mathcal{T}$, any LLM-proposed variable name whose head noun equals a \emph{disjoint} declared type $t' \in \mathcal{T} \setminus \{t\}$ (e.g., naming an \texttt{order}-typed variable \texttt{Customer}) is rejected and replaced by the type-safe symbolic role (\texttt{Order}).
+\end{enumerate}
+Finally, an AST sanitizer guarantees unique lowercase Prolog atoms (never shadowing BK/target predicates), collision-free CamelCase variables, and strict preservation of non-singleton unification links (\texttt{\_} is permitted \emph{only} for variables occurring once in a clause).
+
+\subsection{Short Key \texorpdfstring{$\to$}{->} Deterministic Logical English Gloss (\texttt{logical\_english.py})}
+\label{sec:le}
+Motivated by OBO Foundry two-part term entries and \texttt{gocam-sd} \citep{neaves2026gocamsd}, our Logical English compiler (\texttt{logical\_english.py}) translates every renamed invented predicate from its shared Prolog AST into a \texttt{ConceptEntry} pairing:
+\begin{enumerate}
+  \item a \textbf{short reusable key} (\texttt{role\_user(Role, User)}) suitable for rule bodies and tables, and
+  \item a \textbf{100\% deterministic, zero-LLM Logical English gloss} preserving existential quantification (\emph{``there exists a node IntermediateNode such that\dots''}), multi-clause disjunctions, negation, recursion, \texttt{owl:inverseOf} direction notes, and BFO artifact warnings (explicitly annotating clause head mismatches such as \texttt{[for head (State)]} on Zendo1).
+\end{enumerate}
+The compiler operates in two modes: \textbf{Zero-Ontology Mode} (requiring only \texttt{bias.pl} and the Prolog AST, phrasing binary literals explicitly as \emph{``\texttt{X} relates via `pred' to \texttt{Y}''} to preserve exact slot direction) and \textbf{Micro-Ontology Mode} (accepting a lightweight JSON template map \texttt{"pred/arity": "\{0\} \dots \{1\}"} plus optional CURIE labels such as \texttt{GO:0006955} / \texttt{RO:0002233}, upgrading mechanical phrasing into fluent domain prose for every newly invented predicate or subgroup).
+
+\paragraph{Drop-In CLI Usage.}
+Users can pipe any Popper or Prolog file through \texttt{predicate-name} offline (zero-LLM default) or with Ollama/Gemini, emitting directly consultable SWI-Prolog with \texttt{\%} Logical English doc-comments, Markdown dictionaries, or JSON:
+\begin{lstlisting}[language=bash]
+predicate-name examples/popper_access_control.pl \
+  --bias examples/popper_access_control_bias.pl \
+  --templates examples/micro_ontology_templates.json --yall
+\end{lstlisting}
+
+% ============================================================================
+\section{Executable Four-Tier Evaluation Methodology}
+\label{sec:eval}
+
+Because humans exact-match each other on identifier names only 6.9\% of the time \citep{feitelson2022names}, string overlap alone is insufficient. We evaluate across four complementary tiers:
+\begin{itemize}
+  \item \textbf{Tier~1A (Lexical \& Variable Similarity on Benchmark~A):} Sub-token F1 against gold relational (\texttt{RelF1}), gold lexical (\texttt{LexF1}), and best-of-both (\texttt{PredBestF1}), plus variable sub-token F1 (\texttt{VarF1}) across 440 slots and singleton \texttt{\_} recovery F1 (\texttt{SingleF1}).
+  \item \textbf{Tier~1B (Argument-Swap Stress Test on Benchmarks~A \& B):} Runs each namer on the 31 Bench~A and 17 Bench~B swapped program pairs, measuring strict \emph{Directional Flip Rate} (\texttt{SwapFlip}) and \emph{Head-Variable Swap Rate} (\texttt{VarSwap}).
+  \item \textbf{Tier~1C (Popper-PI Diagnostic Accuracy \& Semantic Preservation):} Artifact detection F1, directional reversal detection F1, and isolated SWI-Prolog verification that every renamed Bench~A program produces identical truth values on all positive and negative examples (\texttt{60/60}).
+  \item \textbf{Tier~2 (Automated Blind SWI-Prolog Round-Trip Faithfulness):} Operationalizing \citet{kemp2012kinship} and \citet{frank2012rsa} without gold labels, a separate blind LLM (\texttt{qwen2.5-coder:14b} fixed uniformly across all systems) is shown \emph{only} the predicted signature (and, in our Key+LE experiment, its pure-English LE gloss without Prolog syntax) plus the \texttt{bias.pl} background predicate list, and asked to reconstruct the defining Prolog clause(s). Reconstructed clauses are executed in isolated SWI-Prolog against the true predicate's positive/negative ground tuples, yielding Precision, Recall, F1, Exact Match, and automatic \emph{Direction Error} detection (testing whether reversing binary tuple order yields strictly higher F1). Intentional \texttt{artifact\_*} abstentions are tracked separately from coherent evaluations.
+\end{itemize}
+
+\paragraph{Models and Systems Evaluated.}
+We evaluate local open-weights models via Ollama at temperature $0.0$ with strict JSON mode and SHA-256 disk caching: \texttt{qwen2.5-coder:7b} (all 4 main modes + 3 RQ2 ablations; 841 live naming calls) and \texttt{qwen2.5-coder:14b} (4 main modes; 487 live naming calls), all judged uniformly by \texttt{qwen2.5-coder:14b} in Tier~2 (1,861 total live calls, 0 errors, \$0.00 API cost). Our client also supports Gemini~2.5~Flash via \texttt{-{}-provider gemini} for future frontier-model replication.
+
+% ============================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+Table~\ref{tab:master} presents the complete quantitative comparison across Benchmarks~A and~B. Every system achieved 100\% parse validity and \textbf{60/60 (100\%) SWI-Prolog semantic equivalence} via our AST sanitizer.
+
+\begin{table}[t]
+\centering
+\caption{Master evaluation across Benchmark~A (60 programs, 440 vars, 31 swaps, 36 ground-BK RT preds) and Benchmark~B (26 real Popper-PI programs, 27 preds, 17 swaps, 27 RT preds). Unified \texttt{14b} blind Tier~2 judge. Best non-LE key-only score in \textbf{bold}; overall breakthrough with Key+LE underlined.}
+\label{tab:master}
+\resizebox{\textwidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{Bench A (Tier 1A)}} & \multicolumn{2}{c}{\textbf{SwapFlip}} & \textbf{Art.} & \multicolumn{2}{c}{\textbf{Bench B RT (Tier 2)}} & \textbf{Bench A RT} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){10-11}
+Model & System & BestF1 & RelF1 & VarF1 & \texttt{\_} F1 & A & B & Abst. & F1 (Exact) & DirErr & F1 (Exact) \\
+\midrule
+0-LLM & \texttt{raw\_ilp} & .000 & .000 & .021 & .000 & .000 & .000 & 0/2 & .188 (14.8\%) & 44.4\% & .584 (36.1\%) \\
+0-LLM & \texttt{symbolic\_rel} & .542 & .495 & .501 & \textbf{.938} & \textbf{1.00} & \textbf{.941} & \textbf{2/2} & \textbf{.827 (80.0\%)} & \textbf{23.5\%} & .810 (58.3\%) \\
+\midrule
+7B & \texttt{predicate\_only} & .327 & .213 & .021 & .000 & .000 & .000 & 0/2 & .284 (25.9\%) & 38.9\% & .538 (44.4\%) \\
+7B & \texttt{joint\_lexical} & .354 & .186 & .400 & .125 & .000 & .000 & 0/2 & .335 (25.9\%) & 50.0\% & .759 (63.9\%) \\
+7B & \texttt{joint\_relational} & .310 & .229 & .382 & .000 & .000 & .000 & 0/2 & .356 (25.9\%) & 33.3\% & .775 (61.1\%) \\
+7B & \texttt{neuro\_sym\_guard} & .548 & .448 & .431 & .522 & .516 & .588 & \textbf{2/2} & .514 (48.0\%) & 41.2\% & .784 (63.9\%) \\
+\midrule
+14B & \texttt{predicate\_only} & .433 & .270 & .021 & .000 & .000 & .000 & 0/2 & .407 (33.3\%) & 55.6\% & .703 (55.6\%) \\
+14B & \texttt{joint\_lexical} & .450 & .259 & .467 & .000 & .000 & .000 & 0/2 & .498 (44.4\%) & 38.9\% & \textbf{.880} (66.7\%) \\
+14B & \texttt{joint\_relational} & \textbf{.560} & .447 & .486 & .000 & .129 & .000 & 0/2 & .424 (37.0\%) & 33.3\% & .872 (\textbf{69.4\%}) \\
+14B & \texttt{neuro\_sym\_guard} & .556 & \textbf{.502} & \textbf{.525} & .933 & .710 & .824 & \textbf{2/2} & .613 (60.0\%) & 41.2\% & .819 (63.9\%) \\
+\midrule
+14B & \texttt{NS + LE Gloss} & \emph{same} & \emph{same} & \emph{same} & \emph{same} & \emph{same} & \emph{same} & \textbf{2/2} & \underline{\textbf{1.00 (100\%)}} & \underline{\textbf{0.0\%}} & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{RQ1: Joint Variable Naming Is Essential}
+Replicating \citet{gentili2025renaming}'s predicate-only protocol reveals severe blind spots hidden by subjective rating studies. At 7B scale, \texttt{predicate\_only} scores \textbf{0.538} Bench~A round-trip F1---\emph{worse than opaque \texttt{raw\_ilp} (0.584)}---because imprecise lexical names paired with \texttt{A, B} misdirect reconstruction. At 14B scale on real Popper-PI Benchmark~B, \texttt{predicate\_only} drives binary direction errors to \textbf{55.6\% (10/18)}---worse than \texttt{raw\_ilp} (44.4\%)---because a stronger LLM produces more confident forward-order labels (\texttt{is\_parent\_of(A,B)}, \texttt{is\_vendor(A,B)}) that mask Popper's reversals. Adding joint variable naming lifts Bench~A round-trip F1 by \textbf{+0.18 to +0.24} at both scales (7B: $0.538 \to 0.775$; 14B: $0.703 \to 0.880$) and raises 14B Bench~B exact reconstruction from 33.3\% to 44.4\%--60.0\%. Notably, \emph{every} pure-LLM 14B mode scored \textbf{0.000} on singleton \texttt{\_} recovery, whereas \texttt{neuro\_symbolic\_guarded} achieved \textbf{0.933} alongside the study's highest overall \texttt{VarF1} (\textbf{0.525}).
+
+\subsection{RQ2: Signal Ablations Expose Non-Monotonic Caller Leakage}
+Figure~\ref{fig:ablations}(a) and Table~\ref{tab:ablations} isolate each input signal on \texttt{qwen2.5-coder:7b}. Adding \texttt{bias.pl} type declarations yields the largest single raw gain, lifting \texttt{PredBestF1} by +0.087 ($0.287 \to 0.374$) and doubling \texttt{VarF1} ($0.131 \to 0.266$). Adding caller clauses boosts \texttt{VarF1} substantially further ($0.266 \to 0.417$) by exposing higher-level roles (\texttt{Grandparent}, \texttt{Ancestor}), yet \emph{degrades} unguarded 7B predicate accuracy ($0.374 \to 0.308$) due to \emph{caller-name leakage}: small models copy the parent predicate's name onto the helper (e.g., naming a 2-hop edge \texttt{four\_hop\_helper} or \texttt{three\_hop\_cycle}). Adding raw ground tuples provides minimal unguarded gain, whereas adding our symbolic guardrails eliminates caller leakage and direction blindness simultaneously, lifting 7B \texttt{PredBestF1} by +76\% relative ($0.310 \to 0.548$)---outperforming unguarded 14B \texttt{predicate\_only} (0.433) and \texttt{joint\_lexical} (0.450).
+
+\begin{table}[t]
+\centering
+\caption{RQ2 controlled signal ablations on \texttt{qwen2.5-coder:7b}.}
+\label{tab:ablations}
+\resizebox{\textwidth}{!}{%
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Condition (7B) & PredBestF1 & RelF1 & VarF1 & Single \texttt{\_} F1 & SwapFlip A & SwapFlip B \\
+\midrule
+\texttt{intension\_only} & .287 & .212 & .131 & .000 & .000 & .000 \\
+\texttt{+ bias.pl types} & .374 & .279 & .266 & .000 & .000 & .059 \\
+\texttt{+ caller clauses} & .308 & .209 & .417 & .000 & .000 & .000 \\
+\texttt{+ extensions (joint\_rel)} & .310 & .229 & .382 & .000 & .000 & .000 \\
+\textbf{\texttt{+ symbolic guardrails (NS)}} & \textbf{.548} & \textbf{.448} & \textbf{.431} & \textbf{.522} & \textbf{.516} & \textbf{.588} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig3_ablations_and_bench_b.tex}
+\caption{(a) Controlled RQ2 signal ablations on 7B showing the non-monotonic caller-leakage dip eliminated by symbolic guardrails. (b) Real Popper-PI Benchmark~B Tier~2 exact reconstruction and direction-error rates across baselines, 14B pipelines, and Key + Deterministic LE Gloss.}
+\label{fig:ablations}
+\end{figure}
+
+\subsection{RQ3: Direction Blindness, Kemp--Regier Trade-off, and Background Ambiguity}
+Across all 48 argument swaps (31 Bench~A + 17 Bench~B), unguarded 7B LLMs as well as 14B \texttt{predicate\_only} and \texttt{joint\_lexical} achieved \textbf{0/48 (0.0\%)} directional flips; even 14B \texttt{joint\_relational} achieved just 12.9\% on Bench~A and \textbf{0/17 (0.0\%)} on real Popper-PI Bench~B. By contrast, our Functorial \texttt{owl:inverseOf} Guardrail lifted 14B \texttt{neuro\_symbolic\_guarded} to \textbf{71.0\%} strict SwapFlip on Bench~A (30/31 direction-sensitive) and \textbf{82.4\%} strict (\textbf{16/16 = 100\%} direction-sensitive on coherent swaps, \textbf{100\%} head-variable swap) on Bench~B.
+
+Plotting mean key complexity (sub-tokens) against Bench~B Tier~2 Round-Trip F1 (Figure~\ref{fig:pareto}) reveals a striking empirical instantiation of \citet{kemp2012kinship}'s complexity--informativeness trade-off:
+\begin{itemize}
+  \item Short unguarded LLM names (1.6--2.3 tokens) compress too aggressively, losing argument order and disjunctive scope (25.9\%--44.4\% exact reconstruction).
+  \item Zero-LLM \texttt{symbolic\_relational} (5.56 tokens) preserves maximal compositional structure, achieving \textbf{0.827 F1 / 80.0\% exact match} at \$0 cost.
+  \item \texttt{14b neuro\_symbolic\_guarded} sits on the concise human-readable Pareto frontier (2.83 tokens on Bench~A, \#1 \texttt{RelF1 = 0.502}, \#1 \texttt{VarF1 = 0.525}; 0.613 F1 / 60.0\% exact on Bench~B).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig2_kemp_regier_frontier.tex}
+\caption{Kemp--Regier complexity--informativeness frontier on real Popper-PI Benchmark~B. Dashed curve traces the key-only Pareto frontier from opaque \texttt{raw\_ilp} to verbose zero-LLM \texttt{symbolic\_relational}; pairing concise \texttt{NS-14B} keys with deterministic zero-ontology Logical English glosses jumps straight above the key-only frontier to \textbf{1.000 F1 (25/25 exact match)}.}
+\label{fig:pareto}
+\end{figure}
+
+\paragraph{Diagnostic Discovery: Background-Vocabulary Direction Ambiguity.}
+Dissecting all 7 binary direction errors of short-key \texttt{14b neuro\_symbolic\_guarded} on Bench~B Tier~2 revealed a subtle property of Prolog vocabularies: on all three reversed kinship tasks, \texttt{NS-14B} emitted the \emph{exact human gold signature} \texttt{child\_parent(Child, Parent)}, yet the blind 14B reconstructor still wrote \texttt{mother(Child, Parent)}. Because single-word background predicates (\texttt{mother/2}, \texttt{advisor/2}, \texttt{depends/2}) have symmetric \texttt{bias.pl} types \texttt{(person, person)} and carry competing real-world conventions (\emph{``X is mother of Y''} vs.\ \emph{``X's mother is Y''}), even a perfect invented predicate key cannot disambiguate an ambiguous background vocabulary on its own.
+
+\subsection{RQ4: Artifact Hallucination, LLM Failure Modes, and Domain Complementarity}
+Every unguarded 7B and 14B LLM hallucinated fluent names on both real Popper artifacts, whereas Gate~1 abstained \textbf{100\% (2/2)} with \textbf{0 false positives} across all 89 coherent predicates (Table~\ref{tab:qualitative}). Qualitative inspection documented four recurring pure-LLM failure modes on real Popper outputs: (1)~\emph{artifact hallucination} (\texttt{is\_red\_contact\_piece}, \texttt{parent\_child}), (2)~\emph{``invariant'' token misreading} (\texttt{14b joint\_relational} literally renamed \texttt{inv1}/\texttt{inv2} to \texttt{invariant\_1(Customer)}, \texttt{invariant\_2(Order)}, \texttt{invariant\_1(Car)}), (3)~\emph{caller-name \& cycle hallucination} (\texttt{three\_hop\_cycle}, \texttt{four\_hop\_helper}), and (4)~\emph{vacuous under-specification} (\texttt{is\_valid(Car)}).
+
+\begin{table}[t]
+\centering
+\caption{Side-by-side 14B outputs on real Popper-PI Benchmark~B tasks with Tier~2 Round-Trip F1 (\texttt{!} denotes a binary direction error; \texttt{ABSTAIN} denotes honest BFO abstention).}
+\label{tab:qualitative}
+\resizebox{\textwidth}{!}{%
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Popper-PI Task (True Logic) & \texttt{predicate\_only} (14B) & \texttt{joint\_relational} (14B) & \texttt{neuro\_symbolic\_guarded} (14B) \\
+\midrule
+\texttt{db\_access\_control} (\texttt{direct\_role(B,A)}) & \texttt{inverse\_role(A,B)} {\tiny[0.00!]} & \texttt{inverse\_relation(User,Role)} {\tiny[0.00!]} & \textbf{\texttt{role\_user(Role,User)}} {\tiny[1.00]} \\
+\texttt{db\_vendor\_supply} (\texttt{supplied\_by(B,A)}) & \texttt{is\_vendor(A,B)} {\tiny[0.00!]} & \texttt{client\_vendor(Client,Vendor)} {\tiny[0.00!]} & \textbf{\texttt{vendor\_client(Vendor,Client)}} {\tiny[1.00]} \\
+\texttt{graph\_undir\_2hop} (\texttt{edge(A,B);edge(B,A)}) & \texttt{inverse\_edge(A,B)} {\tiny[0.67]} & \texttt{inverse\_edge(Node1,Node2)} {\tiny[0.67]} & \textbf{\texttt{node\_node\_symmetric\_closure}} {\tiny[1.00]} \\
+\texttt{trains\_special} (\texttt{roof\_closed;short}) & \texttt{is\_valid(A)} {\tiny[0.00]} & \texttt{is\_valid(Car)} {\tiny[0.00]} & \textbf{\texttt{roof\_closed\_or\_short\_car(Car)}} {\tiny[1.00]} \\
+\texttt{zendo1\_split} (\emph{BFO type clash}) & \texttt{is\_red\_piece\_with\_contact(A)} & \texttt{is\_valid\_piece(Piece)} & \textbf{\texttt{artifact\_type\_clash\_\dots}} {\tiny[ABSTAIN]} \\
+\texttt{kinship\_sparse} (\emph{overfit hybrid}) & \texttt{is\_parent\_of(A,B)} {\tiny[0.00!]} & \texttt{parent\_child(Child,Parent)} & \textbf{\texttt{artifact\_overfit\_\dots}} {\tiny[ABSTAIN]} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Across Benchmark~A's 11 domains (Table~\ref{tab:domains}), LLMs and symbolic propagation show strong complementarity: LLMs excel at semantic hypernym compression (\texttt{kinship}: 0.900/0.740 vs.\ symbolic 0.164), symbolic rules excel at structural recursion and arithmetic (\texttt{lists}: 0.782, \texttt{numbers}: 0.911), and \texttt{NS-14B} wins the largest share of relational domains (\texttt{relational\_db}: 0.797, \texttt{knowledge\_graph}: 0.833, \texttt{strings}: 0.592, \texttt{trains}: 0.775).
+
+\begin{table}[t]
+\centering
+\caption{Benchmark~A domain-by-domain \texttt{PredBestF1} comparing zero-LLM symbolic propagation against 14B pipelines.}
+\label{tab:domains}
+\scriptsize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Domain ($N$) & \texttt{SYM} & \texttt{PO-14B} & \texttt{JL-14B} & \texttt{JR-14B} & \texttt{NS-14B} \\
+\midrule
+Biomedical (3) & .590 & .467 & .467 & \textbf{.800} & .511 \\
+Games (6) & .487 & \textbf{.550} & .383 & .500 & .367 \\
+Graphs (8) & .290 & \textbf{.500} & .358 & .346 & .338 \\
+Kinship (10) & .164 & .557 & .567 & \textbf{.900} & .740 \\
+Knowledge Graph (2) & .667 & .000 & .250 & .700 & \textbf{.833} \\
+Lists (10) & \textbf{.782} & .417 & .557 & .403 & .353 \\
+Numbers (6) & \textbf{.911} & .500 & .500 & .417 & .528 \\
+Relational DB (10) & .662 & .280 & .390 & .677 & \textbf{.797} \\
+Strings (6) & .537 & .472 & .409 & .492 & \textbf{.592} \\
+Trains (2) & .625 & .333 & .367 & .500 & \textbf{.775} \\
+Zendo (1) & .333 & .000 & \textbf{.400} & .000 & .333 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Breaking the Kemp--Regier Ceiling: Key \texorpdfstring{$\to$}{->} Deterministic Logical English}
+When the unified \texttt{14b} blind judge is given \texttt{NS-14B}'s concise key \emph{plus} its deterministic \textbf{zero-ontology} Logical English gloss (pure controlled English, zero Prolog syntax, zero hand-written domain templates), Benchmark~B reconstruction jumps from \textbf{0.613 F1 (60.0\% exact, 41.2\% DirErr)} to \textbf{1.000 F1 (25/25 = 100\% exact match)} and \textbf{0.0\% (0/17) direction errors} while keeping 100\% (2/2) BFO artifact abstention (Figure~\ref{fig:pareto}). Crucially, ablating Gate~3 (the BFO variable-type disjointness guard) caused the sole failure (24/25 = 96\%): on \texttt{artifact\_flat\_rule\_split\_commerce}, the 14B LLM misnamed an \texttt{order}-typed variable \texttt{Customer}, and even with \emph{``An order Customer\dots''} in the gloss, the type-clashing variable name induced the blind reconstructor to hallucinate an extra \texttt{ordered(Customer, Order)} subgoal. Enforcing Gate~3 corrected \texttt{Customer} $\to$ \texttt{Order} deterministically, recovering 100\% accuracy while simultaneously lifting 7B \texttt{VarF1} ($0.409 \to 0.431$) and short-key 14B Bench~B RT ($0.573 \to 0.613$). When an optional micro-ontology lexicon (such as GO/RO templates in \texttt{gocam-sd}) is also provided, the exact same compiler renders both ILP rules and biomedical subgroup refinements into fluent domain prose with exact CURIE provenance.
+
+% ============================================================================
+\section{Human Behavioral Evaluation Protocol (Phase 4)}
+\label{sec:phase4}
+
+Automated round-trip faithfulness measures objective communicative precision, but ultimate comprehensibility must be validated behaviorally with humans \citep{muggleton2018ultrastrong}. We have built and deployed a zero-backend static web study (\texttt{study/}, wired to anonymous Google Sheets collection) using a \textbf{within-subjects 4$\times$4 balanced Latin square} across four conditions: \texttt{raw\_ilp}, \texttt{predicate\_only}, \texttt{neuro\_symbolic}, and \texttt{neuro\_symbolic\_le} (with clickable deterministic Logical English gloss logging open count and viewing duration). Every trial uses real Popper-PI Benchmark~B programs with all answer keys and injected bugs verified directly in SWI-Prolog:
+\begin{enumerate}
+  \item \textbf{Part~1 — Query Prediction (4 trials):} Predict which ground query succeeds on reversed RBAC, supply-chain, ternary transfer, and 3-hop graph rules (measuring accuracy, reaction time, and confidence).
+  \item \textbf{Part~2 — Subtle Bug Spotting (4 trials):} Locate injected argument-swap or broken-join bugs (3 buggy + 1 clean control), testing whether misleading \texttt{predicate\_only} names (\texttt{is\_parent\_of(A,C), is\_parent\_of(C,B)}) hide bugs that \texttt{child\_parent(Grandparent, Parent)} immediately exposes.
+  \item \textbf{Part~3 — Ontological Artifact Triage (3 trials):} Counterbalanced comparison of unguarded LLM names versus BFO-guarded names + LE warnings on Popper's Zendo1 type clash, sparse kinship overfit, and a coherent control.
+  \item \textbf{Part~4 — Blind 4-Way Style Preference (2 trials):} Shuffled side-by-side ranking of \texttt{raw\_ilp}, \texttt{predicate\_only}, zero-LLM \texttt{symbolic\_relational}, and \texttt{neuro\_symbolic\_le} for readability and bug safety.
+\end{enumerate}
+
+\paragraph{Power Target and Statistical Plan.}
+Within-subjects counterbalancing removes inter-participant variance, requiring $N = 32\text{--}48$ participants (8--12 per Latin-square group) for $\ge 80\%$ power ($\alpha = 0.05$) on medium-to-large effects ($d \approx 0.45\text{--}0.55$). Recruiting jointly from university CS cohorts (novices, via balanced \texttt{?group=1..4} links) and the SWI-Prolog Discourse / \texttt{r/prolog} communities (experts) enables direct novice-vs-expert stratification analyzed via exact two-sided paired McNemar tests (accuracy) and paired Sign tests (reaction times) in \texttt{scripts/analyze\_phase4\_study.py}. \emph{[Data collection is currently underway; empirical human results will populate this section upon reaching target $N$.]}
+
+% ============================================================================
+\section{Limitations and Future Work}
+\label{sec:limitations}
+
+First, our Phase~3 experiments evaluated local 7B and 14B open-weights models (\texttt{qwen2.5-coder}); although our cached client already supports frontier cloud models (e.g., Gemini~2.5~Flash), quantifying whether larger proprietary models still fail the Argument-Swap Stress Test and BFO artifact abstention without structural guardrails remains an immediate follow-up. Second, our Tier~2 blind reconstructor relied on \texttt{qwen2.5-coder:14b}; cross-checking with a second model family and human reconstructors (Phase~4) will further guard against judge bias. Third, our BFO artifact detector relies on \texttt{bias.pl} type declarations and syntactic join graphs; extending it to statistical out-of-sample replication tests (as in \texttt{gocam-sd}'s permutation nulls and donor hold-outs) would unify structural and statistical concept validation. Finally, a compelling direction for ILP itself is \emph{closing the loop}: incorporating BFO type coherence and nameability directly as a soft inductive bias inside Popper's hypothesis search so learners prefer inventing genuinely nameable domain concepts over opaque compression artifacts.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Making machine-invented logic genuinely human-understandable requires more than asking an LLM to relabel \texttt{inv1}. Real ILP outputs break pure-LLM naming through widespread argument reversals, ontological type clashes, and overfit shortcuts. By combining exact symbolic meta-level proofs---BFO artifact abstention, functorial \texttt{owl:inverseOf} reflection, and BFO variable-type disjointness---with joint relational naming and a zero-hallucination deterministic Logical English gloss compiler, \texttt{predicate-name} preserves 100\% SWI-Prolog equivalence, stops artifact hallucination, eliminates direction blindness, and achieves 100\% exact round-trip faithfulness on real Popper-PI outputs. All code, dual benchmarks, cached experimental reports, and the live human study are openly available at \url{https://github.com/samwalrus/predicate_naming}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
