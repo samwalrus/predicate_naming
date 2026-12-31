@@ -180,7 +180,7 @@
           <div class="le-entry">
             ${badge}
             <div class="le-key">${escHtml(g.signature)}</div>
-            <p class="le-text">${escHtml(g.logical_english)}</p>
+            <p class="le-text">${formatInlineBackticks(g.logical_english)}</p>
           </div>
         `;
       })
@@ -240,8 +240,8 @@
         <p>
           Inductive Logic Programming (ILP) systems like <strong>Popper</strong> automatically learn
           Prolog rules from data—and even invent new helper predicates (<code class="inline">inv1</code>,
-          <code class="inline">inv2</code>). In this short study, you will read 11 short machine-learned
-          Prolog programs and complete four quick tasks:
+          <code class="inline">inv2</code>). In this short study, you will complete <strong>13 quick tasks</strong>
+          (11 scored puzzles + 2 side-by-side style comparisons):
         </p>
         <ul>
           <li><strong>Part 1 (4 items):</strong> Predict which Prolog query succeeds on a small set of facts.</li>
@@ -629,7 +629,7 @@
                 cand.glosses && cand.glosses.length
                   ? `<div style="padding:10px 14px;background:#f8fbff;border-top:1px solid #dbeafe;font-size:0.86rem;">
                        <strong>Attached Logical English Gloss:</strong>
-                       <div style="white-space:pre-wrap;margin-top:4px;color:#1e293b;">${escHtml(cand.glosses[0].logical_english)}</div>
+                       <div style="white-space:pre-wrap;margin-top:4px;color:#1e293b;">${formatInlineBackticks(cand.glosses[0].logical_english)}</div>
                      </div>`
                   : "";
               return `
@@ -892,17 +892,17 @@
           </div>
         </div>
 
-        <div class="callout callout-ok" id="submit-status">
+        <div class="callout ${hasEndpoint ? "" : "callout-ok"}" id="submit-status">
           <strong>Save or Submit Your Anonymous Response:</strong>
           ${
             hasEndpoint
-              ? "Click <strong>Submit Online</strong> below (or download a local JSON/CSV copy)."
+              ? "Saving your anonymous response automatically..."
               : "Download your anonymous JSON file below and share it via the course dropbox / form link provided by the study organizer."
           }
         </div>
 
         <div class="actions" style="justify-content:flex-start;margin-bottom:10px;">
-          ${hasEndpoint ? '<button class="btn btn-primary" id="btn-submit">Submit Online</button>' : ""}
+          ${hasEndpoint ? '<button class="btn btn-primary" id="btn-submit" disabled>Saving...</button>' : ""}
           <button class="btn ${hasEndpoint ? "btn-secondary" : "btn-primary"}" id="btn-json">Download JSON</button>
           <button class="btn btn-secondary" id="btn-csv">Download CSV</button>
           <button class="btn btn-secondary" id="btn-copy">Copy JSON to Clipboard</button>
@@ -944,27 +944,43 @@
 
     const submitBtn = document.getElementById("btn-submit");
     if (submitBtn) {
-      submitBtn.addEventListener("click", async () => {
+      const doSubmit = async () => {
         const status = document.getElementById("submit-status");
         submitBtn.disabled = true;
-        submitBtn.textContent = "Submitting...";
+        submitBtn.textContent = "Saving...";
+        status.className = "callout";
+        status.innerHTML = "<strong>Saving your anonymous response...</strong>";
         try {
-          const resp = await fetch(CFG.SUBMIT_ENDPOINT, {
+          const resp = await fetch(CFG.SUBMIT_ENDPOINT.trim(), {
             method: "POST",
+            redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: jsonPayload,
           });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          let body = null;
+          try {
+            body = await resp.json();
+          } catch (_parseErr) {
+            body = { ok: true };
+          }
+          if (body && body.ok === false) {
+            throw new Error(body.error || "Collector rejected payload");
+          }
           status.className = "callout callout-ok";
-          status.innerHTML = "<strong>Submitted!</strong> Your anonymous response was recorded. Thank you!";
-          submitBtn.textContent = "Submitted ✓";
+          status.innerHTML =
+            "<strong>Response saved automatically!</strong> Thank you for participating (you can still download a personal JSON/CSV copy below).";
+          submitBtn.textContent = "Saved ✓";
         } catch (err) {
           status.className = "callout callout-warn";
-          status.innerHTML = `<strong>Online submission failed (${escHtml(err.message)}).</strong> Please click <strong>Download JSON</strong> so your response is not lost.`;
+          status.innerHTML = `<strong>Automatic upload could not complete (${escHtml(err.message)}).</strong> Please click <strong>Retry Submit</strong> or <strong>Download JSON</strong> so your response is not lost.`;
           submitBtn.disabled = false;
           submitBtn.textContent = "Retry Submit";
         }
-      });
+      };
+      submitBtn.addEventListener("click", doSubmit);
+      // Auto-submit once on study completion so participants never forget to click Submit
+      doSubmit();
     }
   }
 

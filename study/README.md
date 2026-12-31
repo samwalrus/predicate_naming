@@ -44,27 +44,30 @@ Enable GitHub Pages on this repository (or copy `study/` into a `docs/` folder /
 - `.../study/?group=3`
 - `.../study/?group=4`
 
-### Optional 1-Click Online Collection (Google Sheets via Apps Script)
-Out of the box, participants download an anonymous `.json` / `.csv` file (or click **Copy JSON**). To enable **1-click "Submit Online"** directly into a private Google Sheet:
-1. Create a blank Google Sheet → **Extensions → Apps Script**.
-2. Paste:
-   ```javascript
-   function doPost(e) {
-     const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-     const data = JSON.parse(e.postData.contents);
-     sheet.appendRow([new Date().toISOString(), data.participant_id, data.latin_group, e.postData.contents]);
-     return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-   }
-   ```
-3. Click **Deploy → New deployment → Web app** (*Execute as: Me*, *Who has access: Anyone*), copy the Web App URL, and paste it into `SUBMIT_ENDPOINT` inside `study/config.js`.
+### Automatic Online Collection via Google Sheets (2-Minute Setup)
+Out of the box, participants can download an anonymous `.json` / `.csv` file (or click **Copy JSON**). To enable **automatic background upload** straight into a private Google Sheet (with concurrency locking, duplicate protection, live summary columns, and zero participant login):
+
+1. Open [sheets.new](https://sheets.new) to create a private Google Sheet (e.g., *"Prolog Naming Study Responses"*).
+2. Click **Extensions → Apps Script**, delete any placeholder code, and paste the full contents of [`study/google_apps_script.gs`](google_apps_script.gs).
+3. Click **Save**, then **Deploy → New deployment → Web app**:
+   - **Execute as:** *Me*
+   - **Who has access:** *Anyone*
+4. Authorize when prompted and copy the **Web App URL** (ends with `/exec`).
+5. Paste that URL into `SUBMIT_ENDPOINT` inside [`study/config.js`](config.js) (or share it with your assistant to wire up and run an automated end-to-end health & write test!).
+
+Once `SUBMIT_ENDPOINT` is set, the study automatically saves each participant's anonymous response as soon as they finish (with a **Retry Submit** button and **Download JSON** backup). Your Sheet automatically gets clean readable columns (`submitted_at_utc`, `participant_id`, `latin_group`, `experience_level`, `years_prolog`, `recruitment_source`, `qp_score`, `bug_score`, `artifact_score`, `final_comment`, `payload_json`).
 
 ---
 
 ## Analyzing Collected Responses
 
-Place downloaded `.json` files (or export the JSON column from Google Sheets) into `study/responses/` and run:
+In Google Sheets, click **File → Download → Comma Separated Values (.csv)** (e.g. `study/responses/sheets_export.csv`), or place individual `.json` files inside `study/responses/`, and run:
 ```bash
-python3 scripts/analyze_phase4_study.py --responses-dir study/responses --out results/phase4_human_study.json
+# Directly from a Google Sheets CSV export:
+python3 scripts/analyze_phase4_study.py --input study/responses/sheets_export.csv --out results/phase4_human_study.json
+
+# Or from a directory of downloaded .json files:
+python3 scripts/analyze_phase4_study.py --input study/responses --out results/phase4_human_study.json
 ```
 This prints per-condition accuracy, median reaction times, Logical English gloss usage rates, artifact rejection rates (unguarded vs. BFO-guarded), blind preference shares, novice-vs-expert breakdowns, and exact two-sided paired McNemar / Sign-test $p$-values.
 

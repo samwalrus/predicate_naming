@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import json
 import math
 import statistics
@@ -205,34 +206,80 @@ def analyze_responses(participants: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def load_response_dir(responses_dir: Path) -> list[dict[str, Any]]:
+def load_responses_from_sheets_csv(csv_path: Path) -> list[dict[str, Any]]:
+    """Load participant JSON payloads from a Google Sheets CSV export (`payload_json` column)."""
     participants: list[dict[str, Any]] = []
-    for path in sorted(responses_dir.glob("*.json")):
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(payload, list):
-            participants.extend(payload)
-        elif isinstance(payload, dict):
+    seen_ids: set[str] = set()
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        for row in reader:
+            raw_json = (row.get("payload_json") or "").strip()
+            if not raw_json:
+                # Fallback: find any cell that parses as a participant JSON dict
+                for val in row.values():
+                    s = (val or "").strip()
+                    if s.startswith("{") and '"participant_id"' in s:
+                        raw_json = s
+                        break
+            if not raw_json:
+                continue
+            payload = json.loads(raw_json)
+            if not isinstance(payload, dict):
+                continue
+            pid = str(payload.get("participant_id", ""))
+            if pid and pid in seen_ids:
+                continue
+            if pid:
+                seen_ids.add(pid)
             participants.append(payload)
     return participants
 
 
+def load_response_source(source: Path) -> list[dict[str, Any]]:
+    """Load responses from a directory of `.json` files, a single `.json`, or a Google Sheets `.csv`."""
+    if source.is_file():
+        if source.suffix.lower() == ".csv":
+            return load_responses_from_sheets_csv(source)
+        payload = json.loads(source.read_text(encoding="utf-8"))
+        return payload if isinstance(payload, list) else [payload]
+    participants: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for path in sorted(source.glob("*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        batch = payload if isinstance(payload, list) else [payload]
+        for item in batch:
+            if not isinstance(item, dict):
+                continue
+            pid = str(item.get("participant_id", ""))
+            if pid and pid in seen_ids:
+                continue
+            if pid:
+                seen_ids.add(pid)
+            participants.append(item)
+    return participants
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Analyze Phase 4 study JSON responses.")
+    parser = argparse.ArgumentParser(
+        description="Analyze Phase 4 study responses (JSON directory or Google Sheets CSV export)."
+    )
     parser.add_argument(
+        "--input",
         "--responses-dir",
+        dest="source",
         type=Path,
         default=Path("study/responses"),
-        help="Directory containing exported participant .json files",
+        help="Path to a directory of participant .json files OR a Google Sheets .csv export",
     )
     parser.add_argument("--out", type=Path, default=None, help="Optional JSON report output path")
     args = parser.parse_args()
 
-    if not args.responses_dir.exists():
-        raise SystemExit(f"Responses directory not found: {args.responses_dir}")
+    if not args.source.exists():
+        raise SystemExit(f"Responses source not found: {args.source}")
 
-    participants = load_response_dir(args.responses_dir)
+    participants = load_response_source(args.source)
     if not participants:
-        raise SystemExit(f"No participant JSON files found in {args.responses_dir}")
+        raise SystemExit(f"No participant responses found in {args.source}")
 
     report = analyze_responses(participants)
     print(json.dumps(report, indent=2))

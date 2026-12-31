@@ -10,7 +10,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from analyze_phase4_study import analyze_responses, exact_mcnemar_pvalue
+from analyze_phase4_study import (
+    analyze_responses,
+    exact_mcnemar_pvalue,
+    load_response_source,
+)
 
 from predicate_naming.prolog import verify_program_examples
 
@@ -19,7 +23,16 @@ STUDY_JSON = STUDY_DIR / "study_data.json"
 
 
 def test_phase4_study_assets_and_latin_square_balance():
-    for fname in ["index.html", "style.css", "app.js", "config.js", "study_data.json", "study_data.js", "README.md"]:
+    for fname in [
+        "index.html",
+        "style.css",
+        "app.js",
+        "config.js",
+        "google_apps_script.gs",
+        "study_data.json",
+        "study_data.js",
+        "README.md",
+    ]:
         assert (STUDY_DIR / fname).exists(), f"Missing Phase 4 study file: {fname}"
 
     data = json.loads(STUDY_JSON.read_text(encoding="utf-8"))
@@ -119,3 +132,46 @@ def test_phase4_response_analyzer_and_mcnemar_exact():
     assert rep["overall"]["style_preference"]["most_safe_share"]["neuro_symbolic_le"] == 1.0
     assert rep["by_expertise"]["novice_or_intermediate"]["n"] == 8
     assert rep["by_expertise"]["expert_or_researcher"]["n"] == 8
+
+
+def test_phase4_google_sheets_csv_importer_and_deduplication(tmp_path: Path):
+    import csv
+
+    p1 = {
+        "participant_id": "P-20261231-AA11",
+        "latin_group": 1,
+        "background": {"experience_level": "expert", "recruitment_source": "swi_discourse"},
+        "query_prediction": [
+            {"item_id": "qp_access", "condition": "raw_ilp", "is_correct": True, "reaction_time_ms": 12000}
+        ],
+        "bug_spotting": [],
+        "artifact_triage": [],
+        "style_preference": [],
+    }
+    p2 = {
+        "participant_id": "P-20261231-BB22",
+        "latin_group": 2,
+        "background": {"experience_level": "novice_student", "recruitment_source": "university_class"},
+        "query_prediction": [
+            {"item_id": "qp_access", "condition": "neuro_symbolic", "is_correct": True, "reaction_time_ms": 9000}
+        ],
+        "bug_spotting": [],
+        "artifact_triage": [],
+        "style_preference": [],
+    }
+    csv_path = tmp_path / "sheets_export.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["submitted_at_utc", "participant_id", "latin_group", "payload_json"])
+        w.writerow(["2026-12-31T12:00:00Z", p1["participant_id"], 1, json.dumps(p1)])
+        # Duplicate row for p1 should be deduplicated automatically
+        w.writerow(["2026-12-31T12:00:05Z", p1["participant_id"], 1, json.dumps(p1)])
+        w.writerow(["2026-12-31T12:01:00Z", p2["participant_id"], 2, json.dumps(p2)])
+
+    loaded = load_response_source(csv_path)
+    assert len(loaded) == 2
+    assert {r["participant_id"] for r in loaded} == {"P-20261231-AA11", "P-20261231-BB22"}
+    rep = analyze_responses(loaded)
+    assert rep["n_participants"] == 2
+    assert rep["by_expertise"]["expert_or_researcher"]["n"] == 1
+    assert rep["by_expertise"]["novice_or_intermediate"]["n"] == 1
